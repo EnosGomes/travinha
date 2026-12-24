@@ -1,0 +1,8 @@
+# Configuração do Render: site estático, sem etapa de compilação.
+# O comando só junta os arquivos do jogo na pasta que vai para o ar.
+services:
+  - type: web
+    name: bola-na-rua
+    runtime: static
+    buildCommand: rm -rf publico && mkdir publico && cp -r index.html css js fontes publico/
+    staticPublishPath: ./publico

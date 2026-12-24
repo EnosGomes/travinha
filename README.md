@@ -10,7 +10,11 @@ Abrir o `index.html` com dois cliques não funciona, porque o navegador bloqueia
 python3 -m http.server 8000
 ```
 
-Depois abra http://localhost:8000. É preciso internet, porque o three.js vem do jsDelivr.
+Depois abra http://localhost:8000. Com Node.js, use `npx serve --no-clipboard` e abra http://localhost:3000. É preciso internet, porque o three.js vem do jsDelivr.
+
+## Publicar no Render
+
+O `render.yaml` já traz a configuração. No painel do Render: New > Blueprint, conecte o repositório e confirme. O `render.yaml` precisa estar na raiz do repositório. Cada push na branch conectada atualiza o site.
 
 ## Publicar no GitHub Pages
 
