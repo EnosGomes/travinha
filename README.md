@@ -3,7 +3,7 @@
 Dois jogos de rua em 3D, em português, que rodam no navegador, sempre 2 contra 2:
 
 - **Travinha:** futebol com gol pequeno, calçada que devolve a bola e dois tempos de 5 minutos.
-- **Vôlei de rua:** saque, manchete, levantamento, cortada, largada, bloqueio e peixinho, em 1 set ou melhor de 3.
+- **Vôlei de rua:** saque viagem ou copinho, toque, manchete, cortada, bloqueio e peixinho, em 1 set ou melhor de 3.
 
 ## Mapas
 
@@ -60,13 +60,12 @@ A lista completa também está no jogo, em Pausa > O que cada botão faz.
 | Ação | Xbox | PlayStation | Teclado |
 |---|---|---|---|
 | Andar e mirar | alavanca | alavanca | WASD ou setas |
-| Saque (segurar e soltar), cortada | X | quadrado | J ou espaço |
-| Manchete, levantamento, passar | A | xis | K ou Enter |
-| Largada | Y | triângulo | U ou 1 |
-| Peixinho | B | círculo | I ou 2 |
-| Bloqueio | RB | R1 | O ou 3 |
-| Saque viagem | LT | L2 | P ou 4 |
-| Trocar de jogador | LB | L1 | L ou 5 |
+| Sacar (segurar e soltar) | X | quadrado | N ou espaço |
+| Modo de saque: viagem ou copinho | Y | triângulo | M |
+| Toque ou manchete; segurando, peixinho | A | xis | espaço |
+| Cortar (em vez de levantar) | B | círculo | B |
+| Atacar a bola levantada, ou bloquear perto da rede | X | quadrado | N |
+| Trocar de jogador | LB | L1 | L |
 
 No menu dá para escolher entre controlar a dupla ou só um jogador, com o parceiro no automático.
 Para mudar o ângulo da câmera: Pausa > Ajustar câmera (girar, inclinar e distância).

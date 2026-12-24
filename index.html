@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Bola na Rua</title>
-<meta name="claude:search" content="Dois jogos de rua em 3D, em português, no mapa da Rua 27, 2 contra 2, com um cachorro de juiz e seis craques. Travinha: futebol com gol pequeno, calçada para tabelar, pedalada, elástico, caneta, lençol e bicicleta. Vôlei de rua: saque, manchete, levantamento, cortada, largada, bloqueio e peixinho. Mapas: rua de dia, praia com areia e mar, e noite de Natal com pisca-pisca. Dá para controlar a dupla ou um jogador, com câmera por trás ou de lado. Também chamado de golzinho, futebol de rua ou vôlei de duplas.">
+<meta name="claude:search" content="Dois jogos de rua em 3D, em português, no mapa da Rua 27, 2 contra 2, com um cachorro de juiz e seis craques. Travinha: futebol com gol pequeno, calçada para tabelar, pedalada, elástico, caneta, lençol e bicicleta. Vôlei de rua: saque viagem ou copinho, toque, manchete, cortada, bloqueio e peixinho. Mapas: rua de dia, praia com areia e mar, e noite de Natal com pisca-pisca. Dá para controlar a dupla ou um jogador, com câmera por trás ou de lado. Também chamado de golzinho, futebol de rua ou vôlei de duplas.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="css/estilo.css"><link rel="stylesheet" href="css/bola.css">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js"}}</script>
@@ -29,6 +29,7 @@
   <h1 id="tInicio">Qual vai ser hoje?</h1>
   <button id="jTravinha" type="button"><svg viewBox="0 0 120 120" aria-hidden="true"><path d="M18 96V34h84v62" fill="none" stroke="#fff6e2" stroke-width="9" stroke-linejoin="round"/><path d="M32 38v52M46 38v52M60 38v52M74 38v52M88 38v52M22 50h76M22 64h76M22 78h76" stroke="#fff6e2" stroke-width="1.6" opacity=".7"/><path d="M4 98h112v14H4z" fill="#ffc93c"/><circle cx="62" cy="78" r="20" fill="#fff"/><path d="m62 68 9 7-3 11H56l-3-11z" fill="#2b1b3d"/><path d="M62 58v10M81 72l-10 3M74 95l-6-9M50 95l6-9M43 72l10 3" stroke="#2b1b3d" stroke-width="3"/></svg><b>Travinha</b><span>Futebol de rua, 2 contra 2, gol pequeno. A calçada também joga.</span></button>
   <button id="jVolei" type="button"><svg viewBox="0 0 120 120" aria-hidden="true"><path d="M14 30v82M106 30v82" stroke="#7b5535" stroke-width="8" stroke-linecap="round"/><path d="M14 50h92v28H14z" fill="#fff6e2"/><path d="M26 50v28M38 50v28M50 50v28M62 50v28M74 50v28M86 50v28M98 50v28M14 59h92M14 68h92" stroke="#2b1b3d" stroke-width="1.6"/><circle cx="66" cy="28" r="21" fill="#1f5fd0"/><path d="M66 28q-18-3-19-10M66 28q12-12 6-21M66 28q6 14 19 10" fill="none" stroke="#fff6e2" stroke-width="5"/></svg><b>Vôlei de rua</b><span>2 contra 2 no asfalto. Manchete, levanta e corta por cima da rede.</span></button>
+  <button id="maisJogos" type="button" onclick="location.href='https://enosgomes.github.io/tito-games/'">Mais jogos</button>
 </section>
 
 <section id="menu" hidden aria-labelledby="titulo">
@@ -44,13 +45,15 @@
   <button id="voltarInicio" class="solto" type="button">Outra brincadeira</button>
   <details><summary>Como se joga</summary>
     <ul class="soV">
-      <li><b>Saque:</b> segure para dar força e solte na faixa verde. A direção escolhe o canto. O saque viagem é mais forte e erra mais.</li>
+      <li><b>Saque:</b> segure para dar força e solte na faixa verde. A direção escolhe o canto. O padrão é o <b>viagem</b>, com salto e força. O outro modo é o <b>copinho</b>, por baixo: alto, lento e seguro.</li>
       <li><b>Três toques:</b> a sua dupla recebe, levanta e ataca. Ninguém toca duas vezes seguidas, só depois de um bloqueio.</li>
-      <li><b>Aperte cedo, mire depois:</b> quando a bola vier, aperte manchete ou cortada. O craque se ajeita sozinho e a direção passa a mirar.</li>
-      <li><b>Cortada na pinta:</b> o círculo no chão fica verde na hora certa de apertar. Aí ela sai mais forte e mais certeira.</li>
+      <li><b>Aperte cedo, mire depois:</b> quando a bola vier, aperte toque ou atacar. O craque se ajeita sozinho e a direção passa a mirar.</li>
+      <li><b>Toque ou manchete:</b> é o mesmo botão. Ele tenta sempre o toque. Se a bola vier forte ou baixa, vai de manchete.</li>
+      <li><b>Peixinho:</b> segure o botão de toque. Se a bola for cair longe, ele se joga com uma ou duas mãos.</li>
+      <li><b>Cortar e atacar:</b> cortar é bater na bola em vez de levantar. Atacar é bater na bola que o parceiro levantou.</li>
+      <li><b>Ataque na pinta:</b> o círculo no chão fica verde na hora certa de apertar. Aí ela sai mais forte e mais certeira.</li>
       <li><b>Círculo vermelho:</b> a bola vai para fora. Deixe cair.</li>
-      <li><b>Largada:</b> bola curtinha por cima do bloqueio. <b>Peixinho:</b> para salvar bola longe.</li>
-      <li><b>Bloqueio:</b> fique perto da rede e pule quando o outro time cortar.</li>
+      <li><b>Bloqueio:</b> fique perto da rede e aperte atacar quando o outro time bater.</li>
       <li><b>Pontos:</b> set com dois de diferença. No melhor de 3, os sets vão a 15, 15 e 11, com troca de lado.</li>
       <li><b>Na areia:</b> a quadra é maior, com 8 metros de cada lado. Os sets vão a 21 (15 no decisivo) e os times trocam de lado a cada 7 pontos. O bloqueio gasta um dos três toques.</li>
       <li><b>Fôlego na areia:</b> correr, saltar e mergulhar cansam. Com a barrinha vermelha, o craque corre e salta menos. Entre os pontos ele respira.</li>
@@ -85,7 +88,7 @@
   <div class="vai"><button id="voltarMenu" type="button">Voltar</button><button id="vaiJogo" class="forte" type="button">Escolher parceiro</button></div>
 </section>
 
-<section id="pausa" class="cartaz" hidden aria-labelledby="tp"><h2 id="tp">Pausado</h2><button id="voltar" class="forte" type="button">Continuar</button><button id="verBotoes" type="button">O que cada botão faz</button><button id="mudaVisao" type="button"></button><button id="abreAjuste" type="button">Ajustar câmera</button><button id="mudaComando" type="button"></button><button id="reiniciar" type="button">Recomeçar</button><button id="som" type="button">Desligar som</button><button id="sair" type="button">Outra brincadeira</button></section>
+<section id="pausa" class="cartaz" hidden aria-labelledby="tp"><h2 id="tp">Pausado</h2><button id="voltar" class="forte" type="button">Continuar</button><button id="reiniciar" type="button">Recomeçar</button><button id="verBotoes" type="button">O que cada botão faz</button><button id="abreAjuste" type="button">Ajustar câmera</button><button id="mudaComando" type="button"></button><button id="som" type="button">Desligar som</button><button id="sair" type="button">Outra brincadeira</button></section>
 <section id="ajuste" hidden aria-labelledby="tAjuste">
   <h2 id="tAjuste">Ajustar câmera</h2><div id="ajusteVisao" role="group" aria-label="Câmera"></div>
   <label for="eixoGiro"><span><b>Girar</b><output id="vGiro" for="eixoGiro"></output></span><input id="eixoGiro" type="range" min="-45" max="45" step="1"><span class="pontas"><i>esquerda</i><i>direita</i></span></label>
@@ -95,7 +98,7 @@
 </section>
 <section id="botoes" class="cartaz" hidden aria-labelledby="tBot"><h2 id="tBot">O que cada botão faz</h2><table id="tabBotoes"></table><p class="cel">No celular, os botões da tela mudam de nome conforme o lance.</p><button id="fechaBotoes" class="forte" type="button">Voltar</button></section>
 <section id="intervalo" class="cartaz" hidden aria-labelledby="tInt"><h2 id="tInt">Intervalo</h2><div id="intPlacar" class="placarao"></div><ul id="intLista" class="lances"></ul><button id="segundo" class="forte" type="button">Segundo tempo</button></section>
-<section id="fim" class="cartaz" hidden aria-labelledby="fimTitulo"><h2 id="fimTitulo"></h2><p id="fimTexto"></p><div id="fimPlacar" class="placarao"></div><ul id="fimLista" class="lances"></ul><p id="recorde"></p><button id="deNovo" class="forte" type="button">Revanche</button><button id="trocar" type="button">Trocar mapa ou craque</button><button id="fimInicio" type="button">Outra brincadeira</button></section>
+<section id="fim" class="cartaz" hidden aria-labelledby="fimTitulo"><h2 id="fimTitulo"></h2><p id="fimTexto"></p><div id="fimPlacar" class="placarao"></div><ul id="fimLista" class="lances"></ul><p id="recorde"></p><button id="deNovo" class="forte" type="button">Revanche</button><button id="trocar" type="button">Trocar mapa ou craque</button><button id="fimInicio" type="button">Outra brincadeira</button><button type="button" onclick="location.href='https://enosgomes.github.io/tito-games/'">Mais jogos no Tito Games</button></section>
 <noscript><p>Ative o JavaScript do navegador para jogar.</p></noscript>
 <script type="module">
 import('./js/jogo.js').catch(e => { console.error(e); const c = document.getElementById('carregando'); if (c) c.textContent = 'O 3D não abriu neste aparelho. Atualize o navegador ou tente em outro.'; });
