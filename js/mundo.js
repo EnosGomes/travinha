@@ -30,7 +30,7 @@ export class Mundo {
     /* peças que balançam ficam em malha própria; as outras vão todas juntas */
     const alvo = { m: null }; const prox = new Proxy({}, { get: (_, f) => (...a) => { const q = solta ? solto : geral; if (!solta) q.m.copy(M); q[f](...a); return prox; } });
     PECAS[nome](prox, op, k); geral.m.identity();
-    if (solta) { const q = solto.malha(this.mat); q.position.set(x, 0, z); q.rotation.y = rot; this.grupo.add(q); novos.forEach(n => n.malha = q); }
+    if (solta) { const q = solto.malha(this.mat); q.position.set(x, 0, z); q.rotation.y = rot; q.name = nome; this.grupo.add(q); novos.forEach(n => n.malha = q); }
     this.pontos.push(...novos);
   }
   borda(m) {

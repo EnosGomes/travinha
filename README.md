@@ -16,6 +16,8 @@ Depois abra http://localhost:8000. Com Node.js, use `npx serve --no-clipboard` e
 
 O `render.yaml` já traz a configuração. No painel do Render: New > Blueprint, conecte o repositório e confirme. O `render.yaml` precisa estar na raiz do repositório. Cada push na branch conectada atualiza o site.
 
+Se criar como Static Site, deixe o Build Command vazio e use `./` em Publish Directory.
+
 ## Publicar no GitHub Pages
 
 No repositório: Settings > Pages > Deploy from a branch > `main` e `/ (root)`. Não tem etapa de build.
@@ -37,6 +39,7 @@ A lista completa também está no jogo, em Pausa > O que cada botão faz.
 | Caneta | LB | L1 | O ou 3 |
 | Lençol | LT | L2 | P ou 4 |
 | Tabela na calçada | direcional para baixo | direcional para baixo | L ou 5 |
+| Mudar a câmera | View | Create ou Share | V |
 | Pausar | Start | Options | Esc |
 
 No menu dá para escolher entre controlar a dupla ou só um jogador, com o parceiro no automático.

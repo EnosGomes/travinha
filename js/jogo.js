@@ -30,7 +30,7 @@ const ceu = new THREE.Mesh(new THREE.SphereGeometry(300, 24, 16), new THREE.Shad
 const ca = new THREE.Color(), cb = new THREE.Color();
 function luz(t) { const { inicio: i, fim: f } = mapa.ceu, mix = (o, k) => o.copy(ca.set(i[k]).lerp(cb.set(f[k]), t)); mix(ceu.material.uniforms.a.value, 'alto'); mix(ceu.material.uniforms.b.value, 'baixo'); mix(sol.color, 'sol'); mix(cena.fog.color, 'baixo'); mix(amb.color, 'baixo').lerp(ca.set('#cfe0ff'), .55); sol.intensity = lerp(i.forca, f.forca, t); amb.intensity = lerp(i.ambiente, f.ambiente, t); }
 
-let mapa, mundo; function carrega(m) { if (mapa === m) return; mundo?.fim(); mapa = m; mundo = new Mundo(m, cena); travesG.visible = m === TRAVINHA; luz(0); }
+let mapa, mundo, varais = []; function carrega(m) { if (mapa === m) return; mundo?.fim(); mapa = m; mundo = new Mundo(m, cena); varais = mundo.grupo.children.filter(o => o.name === 'bandeirinhas'); varais.forEach(o => { o.material = o.material.clone(); }); travesG.visible = m === TRAVINHA; luz(0); }
 
 /* travinhas de madeira com rede */
 const travesG = new THREE.Group(); cena.add(travesG); const redes = [-1, 1].map(s => {
@@ -53,7 +53,7 @@ const publico = [[-9.2, 0], [-7.6, 1], [-4.9, 2, 1], [3.6, 3], [5.2, 4], [10.4, 
 const juiz = new Juiz(cena); let tPiu = 0; function apita(n = 1, braco = '') { som.apito(n); juiz.apita(.35 + n * .3, braco); tPiu = .4 + n * .3; $('piu').textContent = n > 1 ? 'Pri-pri!' : 'Priiii!'; }
 
 /* ================= ESTADO ================= */
-let fase = 'inicio', etapa = 0, nivel = guarda.le('nivel', 'normal'), cor = guarda.le('cor', 'vermelho'), quem = guarda.le('quem', 0), mate = guarda.le('mate', 5), comando = guarda.le('comando', 'dupla'), pausado = false, lento = 0, tremor = 0, resto = 0, partida = null, bonecos = [], corDe = [];
+let fase = 'inicio', etapa = 0, nivel = guarda.le('nivel', 'normal'), cor = guarda.le('cor', 'vermelho'), quem = guarda.le('quem', 0), mate = guarda.le('mate', 5), comando = guarda.le('comando', 'dupla'), visao = guarda.le('camera', innerWidth < innerHeight ? 'tras' : 'lado'), pausado = false, lento = 0, tremor = 0, resto = 0, partida = null, bonecos = [], corDe = [];
 if (!NIVEIS[nivel]) nivel = 'normal'; if (!CORES[cor]) cor = 'vermelho'; if (!CRAQUES[quem]) quem = 0; if (!CRAQUES[mate] || mate === quem) mate = (quem + 1) % 6;
 function limpa() { bonecos.forEach(b => b.fora()); bonecos = []; }
 function mostra(id) { for (const s of ['inicio', 'menu', 'escolha', 'volei', 'pausa', 'botoes', 'intervalo', 'fim']) $(s).hidden = s !== id; document.body.dataset.fase = fase; painel = id && $(id); }
@@ -125,6 +125,7 @@ addEventListener('keydown', e => {
   if (e.code === 'Escape' || (e.code === 'KeyP' && pausado)) { e.preventDefault(); volta(); return; }
   usaPad('');
   if (!jogando() || e.ctrlKey || e.metaKey) return; if (/^(Arrow|Space|Enter|Digit[1-5])/.test(e.code)) e.preventDefault(); if (e.repeat) return; teclas.add(e.code);
+  if (e.code === 'KeyV') trocaVisao();
   if (e.code === 'KeyK' || e.code === 'Enter') ctl.passe = true; const i = /^Digit[1-5]$/.test(e.code) ? +e.code[5] - 1 : DRIBLES.findIndex(d => 'Key' + d[2] === e.code); if (i >= 0) ctl.drible = DRIBLES[i][0];
 });
 addEventListener('keyup', e => teclas.delete(e.code)); addEventListener('blur', () => { solta(); if (jogando() && partida.est === 'jogo') pausa(true); });
@@ -134,14 +135,15 @@ addEventListener('pointermove', e => { if (esq?.id !== e.pointerId) return; let 
 const larga = e => { if (esq?.id === e.pointerId) { esq = null; dedo.x = dedo.y = 0; $('alavanca').firstElementChild.style.transform = ''; } if (chuteDedo === e.pointerId) chuteDedo = false; }; addEventListener('pointerup', larga); addEventListener('pointercancel', larga); addEventListener('contextmenu', e => { if (jogando()) e.preventDefault(); });
 $('bChute').addEventListener('pointerdown', e => { e.preventDefault(); chuteDedo = e.pointerId; }); $('bPasse').addEventListener('pointerdown', e => { e.preventDefault(); ctl.passe = true; });
 $('dribles').replaceChildren(...DRIBLES.map(([id, n, k]) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.id = id; b.tabIndex = -1; b.innerHTML = `<span>${n}</span><kbd>${k}</kbd>`; b.addEventListener('pointerdown', e => { e.preventDefault(); ctl.drible = id; }); return b; }));
-const emPe = () => innerWidth < innerHeight;
+/* a câmera é escolha sua: 'tras' segue o ataque pelas costas, 'lado' é a da TV. O tamanho da janela não muda isso */
+const porTras = () => visao === 'tras';
 function leControles() {
   let x = 0, y = 0; const T = (...l) => l.some(k => teclas.has(k)); if (T('KeyA', 'ArrowLeft')) x--; if (T('KeyD', 'ArrowRight')) x++; if (T('KeyW', 'ArrowUp')) y--; if (T('KeyS', 'ArrowDown')) y++; const m = Math.hypot(x, y); if (m > 1) { x /= m; y /= m; }
   x += dedo.x; y += dedo.y; let corre = T('ShiftLeft', 'ShiftRight') || Math.hypot(dedo.x, dedo.y) > .86, chute = T('KeyJ', 'Space') || chuteDedo !== false;
   ctl.rasteiro = T('KeyQ');
   if (pad.g) { const z = v => Math.abs(v) > .2 ? v : 0; x += z(pad.g.axes[0] || 0); y += z(pad.g.axes[1] || 0); corre ||= aperta(7); chute ||= aperta(2); ctl.rasteiro ||= aperta(5);
-    if (novo(0)) ctl.passe = true; if (partida.dono?.time === 0) { for (const d of DRIBLES) if (novo(d[5])) ctl.drible = d[0]; } else if (novo(4)) ctl.troca = true; if (novo(9)) pausa(); }
-  const n = Math.hypot(x, y); if (n > 1) { x /= n; y /= n; } const s = partida.sent(0); if (emPe()) { ctl.x = -y * s; ctl.z = x * s; } else { ctl.x = x; ctl.z = y; } ctl.corre = corre; ctl.chute = chute;
+    if (novo(0)) ctl.passe = true; if (partida.dono?.time === 0) { for (const d of DRIBLES) if (novo(d[5])) ctl.drible = d[0]; } else if (novo(4)) ctl.troca = true; if (novo(9)) pausa(); if (novo(8)) trocaVisao(); }
+  const n = Math.hypot(x, y); if (n > 1) { x /= n; y /= n; } const s = partida.sent(0); if (porTras()) { ctl.x = -y * s; ctl.z = x * s; } else { ctl.x = x; ctl.z = y; } ctl.corre = corre; ctl.chute = chute;
 }
 /* o controle é lido uma vez por quadro, e cada aperto vale uma vez só: novo() gasta o aperto */
 const pad = { g: null, i: -1, antes: [], agora: [], tipo: '' }, aperta = i => !!pad.agora[i], novo = i => { const v = aperta(i) && !pad.antes[i]; if (v) pad.antes[i] = true; return v; };
@@ -192,16 +194,18 @@ function cuidaJuiz(dt, naRua) {
   if (tPiu > 0) tPiu -= dt;
 }
 function camera(dt, naRua) {
-  const W = innerWidth, H = innerHeight, pe = emPe(); cam.aspect = W / H; let fov = 40, ox = 0, oy = 0; const muda = faseCam !== (naRua ? 'rua' + pe : fase); faseCam = naRua ? 'rua' + pe : fase;
+  const W = innerWidth, H = innerHeight, pe = porTras(); cam.aspect = W / H; let fov = 40, ox = 0, oy = 0; const muda = faseCam !== (naRua ? 'rua' + pe : fase); faseCam = naRua ? 'rua' + pe : fase;
   if (naRua) {
     const b = partida.b, s = partida.sent(0), k = 1 - Math.exp(-3.6 * dt), lim = (v, a) => Math.max(-a, Math.min(a, v)), ax = partida.dono ? partida.sent(partida.dono) * 1.2 : 0, gol = partida.est === 'gol';
     foco.x += (lim(b.x + ax, pe ? 12 : 8.2) - foco.x) * k; foco.z += (b.z - foco.z) * k;
-    if (pe) { fov = 60; pos.set(lim(foco.x - s * 7.6, 16.6), 4, foco.z * .55); alvo.set(foco.x + s * 3.4, .2, foco.z * .7); oy = H * .07; } else { fov = gol ? 32 : 37; pos.set(foco.x * .94, 6.1, 13.4 + foco.z * .15); alvo.set(foco.x, .55, -.3 + foco.z * .22); oy = -H * .07; }
+    if (pe) { const deitada = W > H; fov = deitada ? 46 : 60; pos.set(lim(foco.x - s * (deitada ? 8 : 7.6), 15.8), deitada ? 4.1 : 4, foco.z * .55); alvo.set(foco.x + s * 3.4, deitada ? .5 : .2, foco.z * .7); oy = deitada ? 0 : H * .07; } else { fov = Math.max(gol ? 32 : 37, Math.min(66, 2 * Math.atan(.3 / cam.aspect) * 180 / Math.PI)); pos.set(foco.x * .94, 6.1, 13.4 + foco.z * .15); alvo.set(foco.x, .55, -.3 + foco.z * .22); oy = -H * .07; }
     if (tremor > 0) { tremor -= dt; if (!calmo) { alvo.y += Math.sin(tt * 60) * tremor * .12; alvo.x += Math.cos(tt * 47) * tremor * .1; } }
   } else { /* menus: cabe a turma toda no pedaço de tela que sobrou */
     const r = painel?.getBoundingClientRect(), lado = r && r.height > H * .9 && r.width < W * .8, fx = lado ? 1 - r.width / W : 1, fy = r && !lado ? Math.max(.24, 1 - r.height / H) : 1; ox = lado ? -r.width / 2 : 0; oy = r && !lado ? (1 - fy) * H / 2 : 0; fov = 36; const t = Math.tan(fov * Math.PI / 360), v = fase === 'volei', larg = v ? 12 : 6.6, alt = v ? 4.4 : 2.5, d = Math.max(larg / (2 * t * cam.aspect * fx), alt / (2 * t * fy)); alvo.set(0, v ? 1.3 : .95, 0); pos.set(v ? -d * .28 : Math.sin(tt * .25) * .5, v ? 1.3 + d * .3 : 1.1 + d * .13, d * .98); }
-  if (muda || corte) { cam.position.copy(pos); olho.copy(alvo); if (naRua) foco.x = partida.b.x * .5; corte = false; } else { const k = 1 - Math.exp(-7 * dt); cam.position.lerp(pos, k); olho.lerp(alvo, k); }
+  if (muda || corte) { cam.position.copy(pos); olho.copy(alvo); corte = false; } else { const k = 1 - Math.exp(-7 * dt); cam.position.lerp(pos, k); olho.lerp(alvo, k); }
   if (Math.abs(cam.fov - fov) > .01) cam.fov += (fov - cam.fov) * (muda ? 1 : Math.min(1, dt * 4)); if (ox || oy) cam.setViewOffset(W, H, ox, oy, W, H); else cam.clearViewOffset(); cam.lookAt(olho); cam.updateProjectionMatrix();
+  /* bandeirinha colada na lente some, mas a sombra dela continua no chão */
+  for (const o of varais) { const perto = naRua && pe && Math.abs(cam.position.x - o.position.x) < 5; o.material.colorWrite = o.material.depthWrite = !perto; }
 }
 const nomes = Array.from({ length: 4 }, () => { const b = document.createElement('b'); $('nomes').append(b); return b; });
 let hudA = ''; function letreiros() {
@@ -219,14 +223,18 @@ const rosto = d => { const h = d.cabelo, x = { coques: `<circle cx="9" cy="9" r=
 const grupo = (id, itens, atual, faz) => { const pinta = v => { for (const b of $(id).children) b.setAttribute('aria-pressed', b.dataset.id === v); }; $(id).replaceChildren(...itens.map(([k, n, c]) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.id = k; b.textContent = n; if (c) { const i = document.createElement('i'); i.style.background = c; b.prepend(i); } b.onclick = () => { pinta(k); faz(k); }; return b; })); pinta(atual); };
 grupo('niveis', Object.entries(NIVEIS).map(([k, n]) => [k, n.nome]), nivel, k => { nivel = k; guarda.poe('nivel', k); });
 grupo('cores', Object.entries(CORES).map(([k, c]) => [k, c.nome, c.camisa]), cor, k => { cor = k; guarda.poe('cor', k); fila(); });
-const COMANDOS = [['dupla', 'A dupla'], ['solo', 'Só o meu craque']]; const pintaComando = () => { $('mudaComando').textContent = 'Você controla: ' + (comando === 'solo' ? 'só o seu craque' : 'a dupla'); for (const b of $('comandos').children) b.setAttribute('aria-pressed', b.dataset.id === comando); };
+const COMANDOS = [['dupla', 'A dupla'], ['solo', 'Só o meu craque']]; const VISOES = [['tras', 'Por trás'], ['lado', 'De lado']]; if (visao !== 'lado') visao = 'tras';
+const pintaComando = () => { $('mudaVisao').textContent = 'Câmera: ' + (porTras() ? 'por trás' : 'de lado'); for (const b of $('visoes').children) b.setAttribute('aria-pressed', b.dataset.id === visao); $('mudaComando').textContent = 'Você controla: ' + (comando === 'solo' ? 'só o seu craque' : 'a dupla'); for (const b of $('comandos').children) b.setAttribute('aria-pressed', b.dataset.id === comando); };
 const trocaComando = k => { comando = k; guarda.poe('comando', k); partida?.mudaSolo(k === 'solo'); pintaComando(); }; if (comando !== 'solo') comando = 'dupla'; grupo('comandos', COMANDOS, comando, trocaComando); $('mudaComando').onclick = () => trocaComando(comando === 'solo' ? 'dupla' : 'solo');
+function trocaVisao(k = porTras() ? 'lado' : 'tras') { visao = k; guarda.poe('camera', k); pintaComando(); if (partida && fase === 'partida') { leFoco(); if (pausado) desenha(0); else fala(porTras() ? 'Câmera por trás' : 'Câmera de lado', '', 1100); } }
+const leFoco = () => { foco.x = partida.b.x; foco.z = partida.b.z; corte = true; };
+grupo('visoes', VISOES, visao, trocaVisao); $('mudaVisao').onclick = $('trocaCam').onclick = e => { trocaVisao(); if (!pausado) e.currentTarget.blur(); };
 /* o que cada botão faz: ação, Xbox, PlayStation, teclado */
 const BOTOES = [
   ['Com a bola', [['Chute: segure para dar força', 'X', '□', 'J ou espaço'], ['Chute rasteiro: segure junto', 'RB', 'R1', 'Q'], ['Passe', 'A', '✕', 'K ou Enter'], ['Pedalada', 'Y', '△', 'U'], ['Elástico', 'B', '○', 'I'], ['Caneta', 'LB', 'L1', 'O'], ['Lençol', 'LT', 'L2', 'P'], ['Tabela na calçada', '↓', '↓', 'L']]],
   ['Bola no alto', [['Bicicleta ou voleio', 'X', '□', 'J ou espaço']]],
   ['Sem a bola', [['Bote', 'X', '□', 'J ou espaço'], ['Trocar de jogador (na dupla)', 'LB ou A', 'L1 ou ✕', 'K ou Enter'], ['Pedir a bola (só o seu craque)', 'A', '✕', 'K ou Enter']]],
-  ['Sempre', [['Andar', 'Alavanca', 'Alavanca', 'WASD ou setas'], ['Correr', 'RT', 'R2', 'Shift'], ['Pausar e continuar', 'Start', 'Options', 'Esc']]]
+  ['Sempre', [['Andar', 'Alavanca', 'Alavanca', 'WASD ou setas'], ['Correr', 'RT', 'R2', 'Shift'], ['Mudar a câmera', 'View', 'Create ou Share', 'V'], ['Pausar e continuar', 'Start', 'Options', 'Esc']]]
 ];
 $('tabBotoes').innerHTML = '<thead><tr><th scope="col">Ação</th><th scope="col">Xbox</th><th scope="col">PlayStation</th><th scope="col">Teclado</th></tr></thead>' + BOTOES.map(([t, l]) => `<tbody><tr><th colspan="4" scope="rowgroup">${t}</th></tr>${l.map(([a, x, p, k]) => `<tr><td>${a}</td><td><kbd>${x}</kbd></td><td><kbd>${p}</kbd></td><td>${k}</td></tr>`).join('')}</tbody>`).join('');
 let deOnde = 'pausa'; function abreBotoes(de) { deOnde = de; mostra('botoes'); $('botoes').scrollTop = 0; $('fechaBotoes').focus({ preventScroll: true }); } function fechaBotoes() { mostra(deOnde); $(deOnde === 'pausa' ? 'verBotoes' : 'menuBotoes').focus(); }

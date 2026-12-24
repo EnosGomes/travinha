@@ -14,6 +14,7 @@
 
 <div id="jogando" hidden>
   <div id="placarBox"><div id="time0"><span id="nomeTime0"></span><b id="gols0">0</b></div><div id="meio"><span id="relogio">5:00</span><span id="tempoN">1º tempo</span></div><div id="time1"><span id="nomeTime1"></span><b id="gols1">0</b></div></div>
+  <button id="trocaCam" type="button" aria-label="Mudar a câmera"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h11v9H3zM14 11l7-3v9l-7-3"/></svg></button>
   <button id="pausar" type="button" aria-label="Pausar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14M17 5v14"/></svg></button>
   <div id="nomes" aria-hidden="true"></div><div id="carga" aria-hidden="true" hidden><i></i></div>
   <b id="piu" aria-hidden="true" hidden></b><p id="fala" role="status"></p>
@@ -33,6 +34,7 @@
   <p>Dois tempos de 5 minutos. Quem ganha fica na rua.</p>
   <p class="rot" id="rotCor">Cor da sua dupla</p><div id="cores" role="group" aria-labelledby="rotCor"></div>
   <p class="rot" id="rotComando">Você controla</p><div id="comandos" role="group" aria-labelledby="rotComando"></div>
+  <p class="rot" id="rotVisao">Câmera</p><div id="visoes" role="group" aria-labelledby="rotVisao"></div>
   <p class="rot" id="rotNivel">Dificuldade</p><div id="niveis" role="group" aria-labelledby="rotNivel"></div>
   <button id="jogar" class="forte" type="button">Escolher craque</button>
   <button id="menuBotoes" class="solto" type="button">O que cada botão faz</button>
@@ -47,9 +49,10 @@
       <li><b>Chute rasteiro:</b> segure RB, R1 ou Q junto com o chute. A bola vai no chão com qualquer força.</li>
       <li><b>Sem a bola:</b> chute vira bote. Controlando a dupla, você também troca de jogador. Bote na hora do drible deixa você no chão.</li>
       <li><b>Só o meu craque:</b> o parceiro joga sozinho. Com a bola no pé dele, aperte passe para pedir.</li>
+      <li><b>Câmera:</b> por trás do ataque ou de lado, como na TV. Mude quando quiser no botão da câmera, na pausa ou na tecla V.</li>
       <li><b>Área de giz:</b> quem ataca não entra. Quem defende só entra para buscar a bola.</li>
     </ul>
-    <p class="cel"><b>Celular:</b> polegar esquerdo anda, e corre quando você empurra até o fim. Deitado você vê a rua de lado; em pé, por trás do ataque.</p>
+    <p class="cel"><b>Celular:</b> polegar esquerdo anda, e corre quando você empurra até o fim.</p>
   </details>
 </section>
 
@@ -61,7 +64,7 @@
 
 <section id="volei" hidden aria-labelledby="tVolei"><div><h2 id="tVolei">Vôlei de rua</h2><p>A quadra já está riscada no asfalto da mesma rua. A partida, 2 contra 2, chega na próxima versão.</p></div><div class="vai"><button id="voleiVolta" type="button">Voltar</button><button id="voleiTravinha" class="forte" type="button">Jogar travinha</button></div></section>
 
-<section id="pausa" class="cartaz" hidden aria-labelledby="tp"><h2 id="tp">Pausado</h2><button id="voltar" class="forte" type="button">Continuar</button><button id="verBotoes" type="button">O que cada botão faz</button><button id="mudaComando" type="button"></button><button id="reiniciar" type="button">Recomeçar</button><button id="som" type="button">Desligar som</button><button id="sair" type="button">Outra brincadeira</button></section>
+<section id="pausa" class="cartaz" hidden aria-labelledby="tp"><h2 id="tp">Pausado</h2><button id="voltar" class="forte" type="button">Continuar</button><button id="verBotoes" type="button">O que cada botão faz</button><button id="mudaVisao" type="button"></button><button id="mudaComando" type="button"></button><button id="reiniciar" type="button">Recomeçar</button><button id="som" type="button">Desligar som</button><button id="sair" type="button">Outra brincadeira</button></section>
 <section id="botoes" class="cartaz" hidden aria-labelledby="tBot"><h2 id="tBot">O que cada botão faz</h2><table id="tabBotoes"></table><p class="cel">No celular, os botões da tela mudam de nome conforme o lance.</p><button id="fechaBotoes" class="forte" type="button">Voltar</button></section>
 <section id="intervalo" class="cartaz" hidden aria-labelledby="tInt"><h2 id="tInt">Intervalo</h2><div id="intPlacar" class="placarao"></div><ul id="intLista" class="lances"></ul><button id="segundo" class="forte" type="button">Segundo tempo</button></section>
 <section id="fim" class="cartaz" hidden aria-labelledby="fimTitulo"><h2 id="fimTitulo"></h2><p id="fimTexto"></p><div id="fimPlacar" class="placarao"></div><ul id="fimLista" class="lances"></ul><p id="recorde"></p><button id="deNovo" class="forte" type="button">Revanche</button><button id="trocar" type="button">Trocar de craque</button><button id="fimInicio" type="button">Outra brincadeira</button></section>
