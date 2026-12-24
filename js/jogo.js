@@ -74,8 +74,8 @@ const juiz = new Juiz(cena); let tPiu = 0; function apita(n = 1, braco = '') { s
 let fase = 'inicio', etapa = 0, nivel = guarda.le('nivel', 'normal'), cor = guarda.le('cor', 'vermelho'), quem = guarda.le('quem', 0), mate = guarda.le('mate', 5), comando = guarda.le('comando', 'dupla'), formato = guarda.le('formato', 'curto'), local = guarda.le('mapas', { travinha: 'rua', volei: 'rua' }), oculos = guarda.le('oculos', true), visao = guarda.le('camera', innerWidth < innerHeight ? 'tras' : 'lado'), pausado = false, lento = 0, tremor = 0, resto = 0, partida = null, bonecos = [], corDe = [];
 if (!NIVEIS[nivel]) nivel = 'normal'; if (!CORES[cor]) cor = 'vermelho'; if (!CRAQUES[quem]) quem = 0; if (!CRAQUES[mate] || mate === quem) mate = (quem + 1) % 6;
 function limpa() { bonecos.forEach(b => b.fora()); bonecos = []; }
-function mostra(id) { for (const s of ['inicio', 'menu', 'mapa', 'escolha', 'pausa', 'botoes', 'intervalo', 'fim']) $(s).hidden = s !== id; document.body.dataset.fase = fase; painel = id && $(id); }
-let painel = null;
+function mostra(id) { for (const s of ['inicio', 'menu', 'mapa', 'escolha', 'pausa', 'ajuste', 'botoes', 'intervalo', 'fim']) $(s).hidden = s !== id; document.body.dataset.fase = fase; document.body.dataset.painel = id; painel = id && $(id); }
+let painel = null; let rodape = 0, momento = ''; /* altura da barra de botões do computador e momento do lance que está aceso nela */
 
 /* a fila dos craques, atrás dos menus */
 const meio = () => volei() ? -4.3 : 0; /* no vôlei a turma posa de um lado da rede */
@@ -162,7 +162,7 @@ const teclas = new Set(), ctl = { x: 0, z: 0, corre: false, chute: false, rastei
 function solta() { teclas.clear(); chuteDedo = false; dedo.x = dedo.y = 0; esq = null; $('alavanca').firstElementChild.style.transform = ''; }
 const jogando = () => fase === 'partida' && !pausado;
 /* Esc ou B: um passo para trás */
-function volta() { if (painel === $('botoes')) fechaBotoes(); else if (fase === 'partida') pausa(); else if (fase === 'menu') inicio(); else if (fase === 'mapa') menu(); else if (fase === 'escolha') etapa ? escolha(0) : abreMapa(); }
+function volta() { if (painel === $('ajuste')) fechaAjuste(); else if (painel === $('botoes')) fechaBotoes(); else if (fase === 'partida') pausa(); else if (fase === 'menu') inicio(); else if (fase === 'mapa') menu(); else if (fase === 'escolha') etapa ? escolha(0) : abreMapa(); }
 addEventListener('keydown', e => {
   if (e.code === 'Escape' || (e.code === 'KeyP' && pausado)) { e.preventDefault(); volta(); return; }
   usaPad('');
@@ -180,13 +180,14 @@ const aciona = id => { if (id === 'trocar') ctl.troca = true; else ctl.drible = 
 const poeChips = () => $('dribles').replaceChildren(...chips().map(([id, n, ...k]) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.id = id; b.tabIndex = -1; b.innerHTML = `<span>${n}</span><kbd>${k[pad.tipo === 'ps' ? 2 : pad.tipo ? 1 : 0]}</kbd>`; b.addEventListener('pointerdown', e => { e.preventDefault(); aciona(id); }); return b; }));
 /* a câmera é escolha sua: 'tras' segue o ataque pelas costas, 'lado' é a da TV. O tamanho da janela não muda isso */
 const porTras = () => visao === 'tras';
+const GRAU = Math.PI / 180, ZERO = { giro: 0, inclina: 0, longe: 0 }, angulos = guarda.le('angulos', {}), angulo = () => angulos[jogo + '-' + visao] || ZERO; let deFabrica = 25;
 function leControles() {
   let x = 0, y = 0; const T = (...l) => l.some(k => teclas.has(k)); if (T('KeyA', 'ArrowLeft')) x--; if (T('KeyD', 'ArrowRight')) x++; if (T('KeyW', 'ArrowUp')) y--; if (T('KeyS', 'ArrowDown')) y++; const m = Math.hypot(x, y); if (m > 1) { x /= m; y /= m; }
   x += dedo.x; y += dedo.y; let corre = T('ShiftLeft', 'ShiftRight') || Math.hypot(dedo.x, dedo.y) > .86, chute = T('KeyJ', 'Space') || chuteDedo !== false;
   ctl.rasteiro = T('KeyQ');
   if (pad.g) { const z = v => Math.abs(v) > .2 ? v : 0; x += z(pad.g.axes[0] || 0); y += z(pad.g.axes[1] || 0); corre ||= aperta(7); chute ||= aperta(2); ctl.rasteiro ||= aperta(5);
     if (novo(0)) ctl.passe = true; if (volei()) { for (const d of GESTOS) if (novo(d[5])) aciona(d[0]); } else if (partida.dono?.time === 0) { for (const d of DRIBLES) if (novo(d[5])) ctl.drible = d[0]; } else if (novo(4)) ctl.troca = true; if (novo(9)) pausa(); if (novo(8)) trocaVisao(); }
-  const n = Math.hypot(x, y); if (n > 1) { x /= n; y /= n; } const s = partida.sent(0); if (porTras()) { ctl.x = -y * s; ctl.z = x * s; } else { ctl.x = x; ctl.z = y; } ctl.corre = corre; ctl.chute = chute;
+  const n = Math.hypot(x, y); if (n > 1) { x /= n; y /= n; } const s = partida.sent(0); if (porTras()) { ctl.x = -y * s; ctl.z = x * s; } else { ctl.x = x; ctl.z = y; } const gi = angulo().giro * GRAU; if (gi) { const cx = ctl.x, cz = ctl.z, c = Math.cos(gi), q = Math.sin(gi); ctl.x = cx * c + cz * q; ctl.z = cz * c - cx * q; } ctl.corre = corre; ctl.chute = chute;
 }
 /* o controle é lido uma vez por quadro, e cada aperto vale uma vez só: novo() gasta o aperto */
 const pad = { g: null, i: -1, antes: [], agora: [], tipo: '' }, aperta = i => !!pad.agora[i], novo = i => { const v = aperta(i) && !pad.antes[i]; if (v) pad.antes[i] = true; return v; };
@@ -197,17 +198,19 @@ function lePad() {
   pad.antes = pad.agora; const g = pad.g; if (!g) { pad.agora = []; return; } pad.agora = g.buttons.map(b => b.pressed || b.value > .5); const ex = g.axes[0] || 0, ey = g.axes[1] || 0; pad.agora[40] = aperta(13) || aperta(15) || ex > .6 || ey > .6; pad.agora[41] = aperta(12) || aperta(14) || ex < -.6 || ey < -.6;
   if (usa) usaPad(/054c|playstation|dualshock|dualsense|^wireless controller/i.test(g.id) ? 'ps' : 'xbox');
 }
-function usaPad(t) { if (t === pad.tipo) return; pad.tipo = t; [...$('dribles').children].forEach((b, i) => { b.lastElementChild.textContent = chips()[i][t === 'ps' ? 4 : t ? 3 : 2]; }); }
+function usaPad(t) { if (t === pad.tipo) return; pad.tipo = t; [...$('dribles').children].forEach((b, i) => { b.lastElementChild.textContent = chips()[i][t === 'ps' ? 4 : t ? 3 : 2]; }); poeLegenda(); }
 function menuControle() {
-  if (!pad.g || jogando() || !painel) return; const l = [...painel.querySelectorAll('button:not(:disabled),summary')].filter(e => e.offsetParent), i = l.indexOf(document.activeElement);
+  if (!pad.g || jogando() || !painel) return; const l = [...painel.querySelectorAll('button:not(:disabled),summary,input')].filter(e => e.offsetParent), i = l.indexOf(document.activeElement);
   if (painel === $('botoes')) { const y = pad.g.axes[1] || 0; painel.scrollTop += (Math.abs(y) > .2 ? y : aperta(13) ? 1 : aperta(12) ? -1 : 0) * 11; }
+  /* numa barra, esquerda e direita mexem nela; cima e baixo trocam de barra */
+  const foca = document.activeElement; if (foca?.type === 'range' && painel.contains(foca)) { const ex = pad.g.axes[0] || 0, s = aperta(15) || ex > .4 ? 1 : aperta(14) || ex < -.4 ? -1 : 0; if (s) { foca.value = +foca.value + s; foca.dispatchEvent(new Event('input')); pad.antes[40] = pad.antes[41] = true; return; } }
   if (novo(40)) l[(i + 1) % l.length]?.focus(); if (novo(41)) l[(i - 1 + l.length) % l.length]?.focus();
   /* Start continua, começa ou avança; A confirma; B volta */
   if (novo(9)) { if (pausado) pausa(false); else (painel.querySelector('.forte') || $('jTravinha')).click(); } else if (novo(0)) { if (i < 0) l[0]?.focus(); else l[i].click(); } else if (novo(1)) volta();
 }
 
 /* ================= A CADA QUADRO ================= */
-const foco = { x: 0, z: 0 }, alvo = new THREE.Vector3(), pos = new THREE.Vector3(0, 3, 14), olho = new THREE.Vector3(), v3 = new THREE.Vector3(); let tt = 0, corte = true, faseCam = '';
+const foco = { x: 0, z: 0 }, alvo = new THREE.Vector3(), pos = new THREE.Vector3(0, 3, 14), olho = new THREE.Vector3(), v3 = new THREE.Vector3(); let tt = 0, corte = true, inclinada = 0, faseCam = '';
 function passo(dt) {
   if (fase !== 'partida' || !partida) return; leControles(); let k = 1; if (lento > 0) { lento -= dt; k = .3; } resto += dt * k; let n = 0;
   while (resto >= 1 / 60 && n++ < 4 && fase === 'partida') { resto -= 1 / 60; partida.passo(1 / 60, ctl); ctl.passe = ctl.troca = false; ctl.drible = null; } if (resto > .1) resto = 0;
@@ -253,15 +256,20 @@ function camera(dt, naRua) {
     if (tremor > 0) { tremor -= dt; if (!calmo) { alvo.y += Math.sin(tt * 60) * tremor * .12; alvo.x += Math.cos(tt * 47) * tremor * .1; } }
   } else { /* menus: cabe a turma toda no pedaço de tela que sobrou */
     const r = painel?.getBoundingClientRect(), lado = r && r.height > H * .9 && r.width < W * .8, fx = lado ? 1 - r.width / W : 1, fy = r && !lado ? Math.max(.24, 1 - r.height / H) : 1; ox = lado ? -r.width / 2 : 0; oy = r && !lado ? (1 - fy) * H / 2 : 0; fov = 36; const t = Math.tan(fov * Math.PI / 360), larg = 6.6, alt = 2.5, d = Math.max(larg / (2 * t * cam.aspect * fx), alt / (2 * t * fy)); alvo.set(meio(), .95, 0); pos.set(meio() + Math.sin(tt * .25) * .5, 1.1 + d * .13, d * .98); }
+  if (naRua) oy += rodape * .5; /* sobe a imagem para a barra de botões não cobrir ninguém */
+  if (naRua) { /* gira em volta do ponto que a câmera olha */
+    const a = angulo(), dx = pos.x - alvo.x, dy = pos.y - alvo.y, dz = pos.z - alvo.z, D = Math.hypot(dx, dy, dz), base = Math.asin(dy / D), inc = Math.max(5 * GRAU, Math.min(80 * GRAU, base + a.inclina * GRAU)), dir = Math.atan2(dx, dz) + a.giro * GRAU, d = D * (1 + a.longe / 100); deFabrica = base / GRAU; inclinada = inc;
+    if (a !== ZERO) { pos.set(alvo.x + Math.sin(dir) * Math.cos(inc) * d, alvo.y + Math.sin(inc) * d, alvo.z + Math.cos(dir) * Math.cos(inc) * d); if (d > D) perto = Math.max(perto, d - D); }
+  }
   if (muda || corte) { cam.position.copy(pos); olho.copy(alvo); corte = false; } else { const k = 1 - Math.exp(-7 * dt); cam.position.lerp(pos, k); olho.lerp(alvo, k); }
   if (Math.abs(cam.fov - fov) > .01) cam.fov += (fov - cam.fov) * (muda ? 1 : Math.min(1, dt * 4)); if (ox || oy) cam.setViewOffset(W, H, ox, oy, W, H); else cam.clearViewOffset(); cam.near = perto; cam.lookAt(olho); cam.updateProjectionMatrix();
   /* bandeirinha colada na lente some, mas a sombra dela continua no chão */
-  for (const o of varais) { const perto = naRua && pe && Math.abs(cam.position.x - o.position.x) < 5; o.material.colorWrite = o.material.depthWrite = !perto; }
+  for (const o of varais) { const perto = naRua && (inclinada > .75 || (pe && Math.abs(cam.position.x - o.position.x) < 5)); o.material.colorWrite = o.material.depthWrite = !perto; }
 }
 const nomes = Array.from({ length: 4 }, () => { const b = document.createElement('b'); $('nomes').append(b); return b; });
 let hudA = ''; function letreiros() {
   const pp = $('piu'); if (tPiu > 0 && fase === 'partida') { v3.set(juiz.b.g.position.x, 2.05, juiz.b.g.position.z).project(cam); pp.hidden = Math.abs(v3.x) > .95; pp.style.transform = `translate(${(v3.x + 1) / 2 * innerWidth}px,${(1 - v3.y) / 2 * innerHeight}px) translate(-50%,-100%) rotate(-6deg)`; } else pp.hidden = true;
-  if (fase !== 'partida') return; const P = partida, vo = volei();
+  if (fase !== 'partida') return; if (!toque) acende(); const P = partida, vo = volei();
   if (vo) { $('relogio').textContent = P.alvos.length > 1 ? `${P.sets[0]} x ${P.sets[1]}` : 'Até ' + P.alvo; $('relogio').classList.remove('pouco'); $('tempoN').textContent = P.alvos.length > 1 ? `${P.tempo}º set, até ${P.alvo}` : 'Set único'; }
   else { const s = Math.ceil(P.relogio); $('relogio').textContent = `${s / 60 | 0}:${String(s % 60).padStart(2, '0')}`; $('relogio').classList.toggle('pouco', s <= 20); $('tempoN').textContent = P.tempo + 'º tempo'; }
   P.js.forEach((p, i) => { v3.set(p.x, p.y + 1.66, p.z).project(cam); const n = nomes[i], ok = Math.abs(v3.x) < 1.05 && v3.z < 1; n.hidden = !ok; if (ok) n.style.transform = `translate(${(v3.x + 1) / 2 * innerWidth}px,${(1 - v3.y) / 2 * innerHeight - (p === P.ativo ? 22 : 0)}px) translate(-50%,-100%)`; n.classList.toggle('eu', p === P.ativo); });
@@ -269,7 +277,7 @@ let hudA = ''; function letreiros() {
   if (vo) { const saca = P.est === 'saque' && P.sacador === a, nossa = P.est === 'rali' && P.ladoDe === 0, k = P.tq(0), q = 'v' + (saca ? 's' : nossa ? P.resp === a ? k : 'n' : 'd') + P.solo; if (q !== hudA) { hudA = q; document.body.dataset.bola = 'tem'; $('bChute').firstElementChild.textContent = saca ? 'Saque' : nossa ? 'Cortada' : 'Bloqueio'; $('bPasse').firstElementChild.textContent = nossa && k === 1 ? 'Levantar' : nossa && k === 2 ? 'Passar' : 'Manchete'; $('bPasse').classList.toggle('apagado', saca || !nossa); [...$('dribles').children].forEach((b, i) => b.classList.toggle('pode', [nossa && k >= 1, false, !nossa && !saca && P.est === 'rali', saca, false][i])); } return; }
   const ar = !P.dono && P.noAr(), modo = tem ? 'tem' : P.dono?.time === 0 ? 'nossa' : ar ? 'ar' : P.dono ? 'defesa' : 'solta', q = modo + (P.solo ? 's' : '') + (tem && Math.abs(a.z) > 1.1 && Math.abs(a.z) < 3.9 ? 'q' : ''); if (q !== hudA) { hudA = q; document.body.dataset.bola = modo; $('bChute').firstElementChild.textContent = modo === 'defesa' ? 'Bote' : modo === 'ar' ? 'Bicicleta' : 'Chute'; $('bPasse').firstElementChild.textContent = tem || P.solo && modo !== 'nossa' ? 'Passe' : P.solo ? 'Pedir' : 'Trocar'; $('bPasse').classList.toggle('apagado', P.solo && !tem && modo !== 'nossa'); $('dribles').lastElementChild.classList.toggle('pode', q.endsWith('q')); }
 }
-function tamanho() { rend.setPixelRatio(escala); rend.setSize(innerWidth, innerHeight, false); corte = true; } addEventListener('resize', tamanho); tamanho();
+function tamanho() { rend.setPixelRatio(escala); rend.setSize(innerWidth, innerHeight, false); corte = true; rodape = 0; } addEventListener('resize', tamanho); tamanho();
 let antes = 0, media = 16, nq = 0; function quadro(t) { if (!window.__parado) requestAnimationFrame(quadro); const bruto = t - antes; antes = t; const dt = Math.min(.05, bruto / 1000); lePad(); menuControle(); if (!pausado) { passo(dt); desenha(dt); letreiros(); } if (bruto < 200) media += (bruto - media) * .04; if (++nq > 90 && media > 27 && escala > .8) { escala = Math.max(.8, escala * .85); rend.setPixelRatio(escala); rend.setSize(innerWidth, innerHeight, false); nq = 0; } }
 
 /* ================= BOTÕES ================= */
@@ -280,23 +288,45 @@ grupo('formatos', Object.entries(FORMATOS).map(([k, f]) => [k, f.nome]), FORMATO
 grupo('cores', Object.entries(CORES).map(([k, c]) => [k, c.nome, c.camisa]), cor, k => { cor = k; guarda.poe('cor', k); fila(); });
 const COMANDOS = [['dupla', 'A dupla'], ['solo', 'Só o meu craque']]; const VISOES = [['tras', 'Por trás'], ['lado', 'De lado']]; if (visao !== 'lado') visao = 'tras';
 const pintaComando = () => { $('mudaVisao').textContent = 'Câmera: ' + (porTras() ? 'por trás' : 'de lado'); for (const b of $('visoes').children) b.setAttribute('aria-pressed', b.dataset.id === visao); $('mudaComando').textContent = 'Você controla: ' + (comando === 'solo' ? 'só o seu craque' : 'a dupla'); for (const b of $('comandos').children) b.setAttribute('aria-pressed', b.dataset.id === comando); };
-const trocaComando = k => { comando = k; guarda.poe('comando', k); partida?.mudaSolo(k === 'solo'); pintaComando(); }; if (comando !== 'solo') comando = 'dupla'; grupo('comandos', COMANDOS, comando, trocaComando); $('mudaComando').onclick = () => trocaComando(comando === 'solo' ? 'dupla' : 'solo');
+const trocaComando = k => { comando = k; guarda.poe('comando', k); partida?.mudaSolo(k === 'solo'); pintaComando(); poeTabela(); }; if (comando !== 'solo') comando = 'dupla'; grupo('comandos', COMANDOS, comando, trocaComando); $('mudaComando').onclick = () => trocaComando(comando === 'solo' ? 'dupla' : 'solo');
 function trocaVisao(k = porTras() ? 'lado' : 'tras') { visao = k; guarda.poe('camera', k); pintaComando(); if (partida && fase === 'partida') { leFoco(); if (pausado) desenha(0); else fala(porTras() ? 'Câmera por trás' : 'Câmera de lado', '', 1100); } }
+/* ajuste da câmera: cada brincadeira guarda um para "por trás" e outro para "de lado".
+   giro e inclina em graus, longe em % da distância; zero é a câmera de fábrica */
 const leFoco = () => { foco.x = partida.b.x; foco.z = partida.b.z; corte = true; };
+/* a tela de ajuste: três barras, e o jogo parado mudando ao vivo atrás */
+const mostraAgora = () => { corte = true; desenha(0); letreiros(); };
+function pintaAjuste() { const a = angulo(), g = Math.round(a.giro), i = Math.round(deFabrica + a.inclina), l = Math.round(a.longe); $('eixoGiro').value = g; $('eixoInclina').value = i; $('eixoLonge').value = l;
+  $('vGiro').textContent = g ? `${Math.abs(g)}° para a ${g < 0 ? 'esquerda' : 'direita'}` : 'reto'; $('vInclina').textContent = i + '°'; $('vLonge').textContent = l ? `${Math.abs(l)}% mais ${l < 0 ? 'perto' : 'longe'}` : 'normal'; for (const b of $('ajusteVisao').children) b.setAttribute('aria-pressed', b.dataset.id === visao); $('zeraAjuste').disabled = !a.giro && !a.inclina && !a.longe; }
+function mexeEixo() { angulos[jogo + '-' + visao] = { giro: +$('eixoGiro').value, inclina: Math.round(+$('eixoInclina').value - deFabrica), longe: +$('eixoLonge').value }; guarda.poe('angulos', angulos); mostraAgora(); pintaAjuste(); }
+for (const e of ['eixoGiro', 'eixoInclina', 'eixoLonge']) $(e).addEventListener('input', mexeEixo);
+function abreAjuste() { mostra('ajuste'); mostraAgora(); pintaAjuste(); $('ajuste').scrollTop = 0; $('eixoInclina').focus({ preventScroll: true }); } function fechaAjuste() { mostra('pausa'); $('abreAjuste').focus(); }
+$('abreAjuste').onclick = abreAjuste; $('fechaAjuste').onclick = () => pausa(false); $('voltaPausa').onclick = fechaAjuste; $('zeraAjuste').onclick = () => { delete angulos[jogo + '-' + visao]; guarda.poe('angulos', angulos); mostraAgora(); pintaAjuste(); $('eixoInclina').focus({ preventScroll: true }); };
+grupo('ajusteVisao', VISOES, visao, k => { trocaVisao(k); mostraAgora(); pintaAjuste(); });
 grupo('visoes', VISOES, visao, trocaVisao); $('mudaVisao').onclick = $('trocaCam').onclick = e => { trocaVisao(); if (!pausado) e.currentTarget.blur(); };
-/* o que cada botão faz: ação, Xbox, PlayStation, teclado */
+/* O QUE CADA BOTÃO FAZ. Lista única: dela saem a tabela do menu e a barra fixa do computador, então as duas nunca ficam diferentes.
+   [nome, explicação (só no menu), Xbox, PlayStation, tecla, outra tecla, quando vale, modo]
+   quando: em que momento do lance a ação acende na barra ('' = sempre). modo: só aparece controlando a 'dupla' ou no 'solo' */
 const BOTOES = { travinha: [
-  ['Com a bola', [['Chute: segure para dar força', 'X', '□', 'J ou espaço'], ['Chute rasteiro: segure junto', 'RB', 'R1', 'Q'], ['Passe', 'A', '✕', 'K ou Enter'], ['Pedalada', 'Y', '△', 'U'], ['Elástico', 'B', '○', 'I'], ['Caneta', 'LB', 'L1', 'O'], ['Lençol', 'LT', 'L2', 'P'], ['Tabela na calçada', '↓', '↓', 'L']]],
-  ['Bola no alto', [['Bicicleta ou voleio', 'X', '□', 'J ou espaço']]],
-  ['Sem a bola', [['Bote', 'X', '□', 'J ou espaço'], ['Trocar de jogador (na dupla)', 'LB ou A', 'L1 ou ✕', 'K ou Enter'], ['Pedir a bola (só o seu craque)', 'A', '✕', 'K ou Enter']]],
-  ['Sempre', [['Andar', 'Alavanca', 'Alavanca', 'WASD ou setas'], ['Correr', 'RT', 'R2', 'Shift'], ['Mudar a câmera', 'View', 'Create ou Share', 'V'], ['Pausar e continuar', 'Start', 'Options', 'Esc']]]
+  ['Com a bola', [['Chute', 'segure para dar força', 'X', '□', 'J', 'espaço', 'tem'], ['Chute rasteiro', 'segure junto com o chute', 'RB', 'R1', 'Q', '', 'tem'], ['Passe', '', 'A', '✕', 'K', 'Enter', 'tem'], ['Pedalada', '', 'Y', '△', 'U', '1', 'tem'], ['Elástico', '', 'B', '○', 'I', '2', 'tem'], ['Caneta', '', 'LB', 'L1', 'O', '3', 'tem'], ['Lençol', '', 'LT', 'L2', 'P', '4', 'tem'], ['Calçada', 'tabela na quina, perto do meio-fio', '↓', '↓', 'L', '5', 'quina']]],
+  ['Bola no alto', [['Bicicleta', 'ou voleio, se vier baixa', 'X', '□', 'J', 'espaço', 'ar']]],
+  ['Sem a bola', [['Bote', '', 'X', '□', 'J', 'espaço', 'defesa'], ['Trocar jogador', '', 'LB', 'L1', 'K', 'Enter', 'defesa solta ar', 'dupla'], ['Pedir a bola', '', 'A', '✕', 'K', 'Enter', 'nossa', 'solo']]],
+  ['Sempre', [['Andar', '', 'Alavanca', 'Alavanca', 'WASD', 'setas', ''], ['Correr', '', 'RT', 'R2', 'Shift', '', ''], ['Câmera', '', 'View', 'Share', 'V', '', ''], ['Pausar', '', 'Start', 'Options', 'Esc', '', '']]]
 ], volei: [
-  ['No saque', [['Sacar: segure e solte na faixa verde', 'X', '□', 'J ou espaço'], ['Trocar para saque viagem', 'LT', 'L2', 'P']]],
-  ['Bola do seu lado', [['Manchete, levantamento ou passar', 'A', '✕', 'K ou Enter'], ['Pular e cortar', 'X', '□', 'J ou espaço'], ['Largada, por cima do bloqueio', 'Y', '△', 'U'], ['Peixinho', 'B', '○', 'I']]],
-  ['Bola do outro lado', [['Bloqueio, perto da rede', 'RB ou X', 'R1 ou □', 'O ou J'], ['Trocar de jogador (na dupla)', 'LB', 'L1', 'L']]],
-  ['Sempre', [['Andar e mirar', 'Alavanca', 'Alavanca', 'WASD ou setas'], ['Mudar a câmera', 'View', 'Create ou Share', 'V'], ['Pausar e continuar', 'Start', 'Options', 'Esc']]]
+  ['No saque', [['Sacar', 'segure e solte na faixa verde', 'X', '□', 'J', 'espaço', 'saque'], ['Saque viagem', 'liga e desliga', 'LT', 'L2', 'P', '4', 'saque']]],
+  ['Bola do seu lado', [['Manchete', 'também levanta e passa', 'A', '✕', 'K', 'Enter', 'seu'], ['Cortar', 'pula e bate', 'X', '□', 'J', 'espaço', 'seu'], ['Largada', 'por cima do bloqueio', 'Y', '△', 'U', '1', 'seu'], ['Peixinho', '', 'B', '○', 'I', '2', 'seu']]],
+  ['Bola do outro lado', [['Bloqueio', 'perto da rede', 'RB', 'R1', 'O', 'J', 'outro'], ['Trocar jogador', '', 'LB', 'L1', 'L', '5', 'seu outro', 'dupla']]],
+  ['Sempre', [['Andar e mirar', '', 'Alavanca', 'Alavanca', 'WASD', 'setas', ''], ['Câmera', '', 'View', 'Share', 'V', '', ''], ['Pausar', '', 'Start', 'Options', 'Esc', '', '']]]
 ] };
-const poeTabela = () => { $('tabBotoes').innerHTML = '<thead><tr><th scope="col">Ação</th><th scope="col">Xbox</th><th scope="col">PlayStation</th><th scope="col">Teclado</th></tr></thead>' + BOTOES[jogo].map(([t, l]) => `<tbody><tr><th colspan="4" scope="rowgroup">${t}</th></tr>${l.map(([a, x, p, k]) => `<tr><td>${a}</td><td><kbd>${x}</kbd></td><td><kbd>${p}</kbd></td><td>${k}</td></tr>`).join('')}</tbody>`).join(''); };
+const lista = () => BOTOES[jogo].map(([t, l]) => [t, l.filter(q => !q[7] || q[7] === comando)]).filter(([, l]) => l.length);
+const poeTabela = () => { $('tabBotoes').innerHTML = '<thead><tr><th scope="col">Ação</th><th scope="col">Xbox</th><th scope="col">PlayStation</th><th scope="col">Teclado</th></tr></thead>' + lista().map(([t, l]) => `<tbody><tr><th colspan="4" scope="rowgroup">${t}</th></tr>${l.map(([n, e, x, p, k, k2]) => `<tr><td><b>${n}</b>${e ? `<small>${e}</small>` : ''}</td><td><kbd>${x}</kbd></td><td><kbd>${p}</kbd></td><td><kbd>${k}</kbd>${k2 ? ` ou ${k2}` : ''}</td></tr>`).join('')}</tbody>`).join(''); poeLegenda(); };
+/* a barra fixa: só aparece com mouse (computador). As teclas mudam sozinhas quando você pega o controle */
+const medeRodape = () => { rodape = toque ? 0 : $('legenda').offsetHeight; };
+function poeLegenda() { const c = pad.tipo === 'ps' ? 3 : pad.tipo ? 2 : 4; $('legenda').innerHTML = lista().flatMap(([, l]) => l).map(q => `<li data-quando="${q[6]}"><span>${q[0]}</span><kbd>${q[c]}</kbd></li>`).join(''); momento = ''; medeRodape(); }
+function acende() {
+  const P = partida, a = P.ativo; let m; if (volei()) m = P.est === 'saque' ? P.sacador === a ? 'saque' : '' : P.est === 'rali' ? P.ladoDe === 0 ? 'seu' : 'outro' : '';
+  else { const tem = P.dono === a; m = tem ? 'tem' + (Math.abs(a.z) > 1.1 && Math.abs(a.z) < 3.9 ? ' quina' : '') : P.dono?.time === 0 ? 'nossa' : P.dono ? 'defesa' : P.noAr() ? 'ar' : 'solta'; }
+  if (!rodape) medeRodape(); if (m === momento) return; momento = m; const l = m.split(' '); for (const e of $('legenda').children) { const q = e.dataset.quando; e.classList.toggle('agora', !!q && q.split(' ').some(k => l.includes(k))); e.classList.toggle('sempre', !q); }
+}
 let deOnde = 'pausa'; function abreBotoes(de) { deOnde = de; mostra('botoes'); $('botoes').scrollTop = 0; $('fechaBotoes').focus({ preventScroll: true }); } function fechaBotoes() { mostra(deOnde); $(deOnde === 'pausa' ? 'verBotoes' : 'menuBotoes').focus(); }
 $('verBotoes').onclick = () => abreBotoes('pausa'); $('menuBotoes').onclick = () => abreBotoes('menu'); $('fechaBotoes').onclick = fechaBotoes;
 $('rostos').replaceChildren(...CRAQUES.map((d, i) => { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = rosto(d); const s = document.createElement('span'); s.textContent = d.nome; b.append(s); b.onclick = () => apresenta(i); return b; }));

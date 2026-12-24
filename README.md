@@ -69,6 +69,7 @@ A lista completa também está no jogo, em Pausa > O que cada botão faz.
 | Trocar de jogador | LB | L1 | L ou 5 |
 
 No menu dá para escolher entre controlar a dupla ou só um jogador, com o parceiro no automático.
+Para mudar o ângulo da câmera: Pausa > Ajustar câmera (girar, inclinar e distância).
 No celular, os botões aparecem na tela.
 
 ## Onde mexer
