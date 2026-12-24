@@ -69,3 +69,7 @@ body:not([data-jogo=volei]) .soV,[data-jogo=volei] .soT{display:none!important}
 #inicio #continuar{position:fixed;top:max(14px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));left:auto;width:auto;max-width:min(330px,calc(100vw - 160px));height:auto;min-height:48px;padding:9px 18px;border-radius:14px;background:var(--barro);color:#fff;display:grid;grid-template:none;gap:3px;text-align:right}#inicio #continuar b{font:900 25px/1 var(--t)}#inicio #continuar span{font:600 14px/1.2 Nunito,sans-serif}#inicio #continuar:focus-visible{outline:4px solid var(--noite);outline-offset:3px}
 @media(max-width:760px) and (orientation:portrait){#modoSaque{top:calc(max(12px,env(safe-area-inset-top)) + 64px);font-size:17px;padding:8px 11px}}
 @media(max-height:480px){#modoSaque{font-size:17px;padding:8px 11px}#controle .dica{display:none}#controle{gap:7px;padding:14px 20px}}
+/* versão do jogo, contada pelo GitHub */
+#inicio versao-tito{position:fixed;top:calc(max(14px,env(safe-area-inset-top)) + 56px);left:max(14px,env(safe-area-inset-left));padding:4px 10px;border-radius:9px;background:var(--giz);color:var(--noite);font:900 16px/1.2 var(--t)}
+#inicio versao-tito:empty{display:none}
+@media(max-width:560px){#inicio versao-tito{top:calc(max(14px,env(safe-area-inset-top)) + 74px)}}

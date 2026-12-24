@@ -32,6 +32,7 @@
   <button id="jTravinha" type="button"><svg viewBox="0 0 120 120" aria-hidden="true"><path d="M18 96V34h84v62" fill="none" stroke="#fff6e2" stroke-width="9" stroke-linejoin="round"/><path d="M32 38v52M46 38v52M60 38v52M74 38v52M88 38v52M22 50h76M22 64h76M22 78h76" stroke="#fff6e2" stroke-width="1.6" opacity=".7"/><path d="M4 98h112v14H4z" fill="#ffc93c"/><circle cx="62" cy="78" r="20" fill="#fff"/><path d="m62 68 9 7-3 11H56l-3-11z" fill="#2b1b3d"/><path d="M62 58v10M81 72l-10 3M74 95l-6-9M50 95l6-9M43 72l10 3" stroke="#2b1b3d" stroke-width="3"/></svg><b>Travinha</b><span>Futebol de rua, 2 contra 2, gol pequeno. A calçada também joga.</span></button>
   <button id="jVolei" type="button"><svg viewBox="0 0 120 120" aria-hidden="true"><path d="M14 30v82M106 30v82" stroke="#7b5535" stroke-width="8" stroke-linecap="round"/><path d="M14 50h92v28H14z" fill="#fff6e2"/><path d="M26 50v28M38 50v28M50 50v28M62 50v28M74 50v28M86 50v28M98 50v28M14 59h92M14 68h92" stroke="#2b1b3d" stroke-width="1.6"/><circle cx="66" cy="28" r="21" fill="#1f5fd0"/><path d="M66 28q-18-3-19-10M66 28q12-12 6-21M66 28q6 14 19 10" fill="none" stroke="#fff6e2" stroke-width="5"/></svg><b>Vôlei de rua</b><span>2 contra 2 no asfalto. Manchete, levanta e corta por cima da rede.</span></button>
   <button id="maisJogos" type="button" onclick="location.href='https://enosgomes.github.io/tito-games/'">Mais jogos</button>
+  <versao-tito jogo="travinha"></versao-tito>
 </section>
 
 <section id="menu" hidden aria-labelledby="titulo">
@@ -111,5 +112,6 @@
 <script type="module">
 import('./js/jogo.js').catch(e => { console.error(e); const c = document.getElementById('carregando'); if (c) c.textContent = 'O 3D não abriu neste aparelho. Atualize o navegador ou tente em outro.'; });
 </script>
+<script async src="https://enosgomes.github.io/tito-games/js/versao.js"></script>
 </body>
 </html>
