@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Bola na Rua</title>
+<meta name="claude:search" content="Jogos de bola na rua em 3D, em português, no mesmo mapa da Rua 27. Travinha: futebol de rua 2 contra 2 com gol pequeno, calçada alta para tabelar, dois tempos de 5 minutos, times vermelho e azul e seis craques, com um cachorro de juiz. Dá para controlar a dupla ou um jogador só. Tem pedalada, elástico, caneta, lençol e bicicleta. O vôlei de rua 2 contra 2 aparece no menu para uma próxima versão. Também chamado de golzinho, street soccer ou futebol de rua.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="css/estilo.css"><link rel="stylesheet" href="css/bola.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js"}}</script>
+</head>
+<body data-fase="inicio">
+<canvas id="tela" tabindex="-1" aria-label="Rua com o campo de travinha em 3D"></canvas>
+<p id="carregando">Riscando o campo de giz...</p>
+
+<div id="jogando" hidden>
+  <div id="placarBox"><div id="time0"><span id="nomeTime0"></span><b id="gols0">0</b></div><div id="meio"><span id="relogio">5:00</span><span id="tempoN">1º tempo</span></div><div id="time1"><span id="nomeTime1"></span><b id="gols1">0</b></div></div>
+  <button id="pausar" type="button" aria-label="Pausar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14M17 5v14"/></svg></button>
+  <div id="nomes" aria-hidden="true"></div><div id="carga" aria-hidden="true" hidden><i></i></div>
+  <b id="piu" aria-hidden="true" hidden></b><p id="fala" role="status"></p>
+  <div id="dribles" role="group" aria-label="Dribles"></div>
+  <button id="bPasse" type="button" tabindex="-1"><span>Passe</span></button><button id="bChute" type="button" tabindex="-1"><span>Chute</span></button>
+  <div id="alavanca" aria-hidden="true"><i></i></div>
+</div>
+
+<section id="inicio" hidden aria-labelledby="tInicio">
+  <h1 id="tInicio">Qual vai ser hoje?</h1>
+  <button id="jTravinha" type="button"><svg viewBox="0 0 120 120" aria-hidden="true"><path d="M18 96V34h84v62" fill="none" stroke="#fff6e2" stroke-width="9" stroke-linejoin="round"/><path d="M32 38v52M46 38v52M60 38v52M74 38v52M88 38v52M22 50h76M22 64h76M22 78h76" stroke="#fff6e2" stroke-width="1.6" opacity=".7"/><path d="M4 98h112v14H4z" fill="#ffc93c"/><circle cx="62" cy="78" r="20" fill="#fff"/><path d="m62 68 9 7-3 11H56l-3-11z" fill="#2b1b3d"/><path d="M62 58v10M81 72l-10 3M74 95l-6-9M50 95l6-9M43 72l10 3" stroke="#2b1b3d" stroke-width="3"/></svg><b>Travinha</b><span>Futebol de rua, 2 contra 2, gol pequeno. A calçada também joga.</span></button>
+  <button id="jVolei" type="button"><svg viewBox="0 0 120 120" aria-hidden="true"><path d="M14 30v82M106 30v82" stroke="#7b5535" stroke-width="8" stroke-linecap="round"/><path d="M14 50h92v28H14z" fill="#fff6e2"/><path d="M26 50v28M38 50v28M50 50v28M62 50v28M74 50v28M86 50v28M98 50v28M14 59h92M14 68h92" stroke="#2b1b3d" stroke-width="1.6"/><circle cx="66" cy="28" r="21" fill="#1f5fd0"/><path d="M66 28q-18-3-19-10M66 28q12-12 6-21M66 28q6 14 19 10" fill="none" stroke="#fff6e2" stroke-width="5"/></svg><b>Vôlei de rua</b><span>2 contra 2 no asfalto. A rede já está armada, o jogo vem na próxima versão.</span></button>
+</section>
+
+<section id="menu" hidden aria-labelledby="titulo">
+  <h1 id="titulo">Travinha</h1>
+  <p>Dois tempos de 5 minutos. Quem ganha fica na rua.</p>
+  <p class="rot" id="rotCor">Cor da sua dupla</p><div id="cores" role="group" aria-labelledby="rotCor"></div>
+  <p class="rot" id="rotComando">Você controla</p><div id="comandos" role="group" aria-labelledby="rotComando"></div>
+  <p class="rot" id="rotNivel">Dificuldade</p><div id="niveis" role="group" aria-labelledby="rotNivel"></div>
+  <button id="jogar" class="forte" type="button">Escolher craque</button>
+  <button id="menuBotoes" class="solto" type="button">O que cada botão faz</button>
+  <button id="voltarInicio" class="solto" type="button">Outra brincadeira</button>
+  <details><summary>Como se joga</summary>
+    <ul>
+      <li><b>Chute:</b> segure para dar força. Se passar da marca vermelha, a bola sobe. A direção escolhe o canto.</li>
+      <li><b>Bicicleta:</b> com a bola no alto, aperte chute antes de ela cair. Dê um lençol, ou levante a bola sozinho com o mesmo botão, e emende.</li>
+      <li><b>Pedalada e elástico:</b> use com o marcador perto. Se ele cair na finta, você arranca livre.</li>
+      <li><b>Caneta e lençol:</b> só saem com o marcador na sua frente. Repetir o mesmo drible facilita a vida dele.</li>
+      <li><b>Calçada:</b> perto do meio-fio, bata a bola na quina e busque na frente. Chute e passe também batem e voltam.</li>
+      <li><b>Chute rasteiro:</b> segure RB, R1 ou Q junto com o chute. A bola vai no chão com qualquer força.</li>
+      <li><b>Sem a bola:</b> chute vira bote. Controlando a dupla, você também troca de jogador. Bote na hora do drible deixa você no chão.</li>
+      <li><b>Só o meu craque:</b> o parceiro joga sozinho. Com a bola no pé dele, aperte passe para pedir.</li>
+      <li><b>Área de giz:</b> quem ataca não entra. Quem defende só entra para buscar a bola.</li>
+    </ul>
+    <p class="cel"><b>Celular:</b> polegar esquerdo anda, e corre quando você empurra até o fim. Deitado você vê a rua de lado; em pé, por trás do ataque.</p>
+  </details>
+</section>
+
+<section id="escolha" hidden aria-labelledby="nomeQuem">
+  <div class="ficha"><p id="passoQuem"></p><h2 id="nomeQuem" aria-live="polite"></h2><p id="domQuem"></p></div>
+  <div id="rostos" role="group" aria-label="Craque"></div>
+  <div class="vai"><button id="voltarMenu" type="button">Voltar</button><button id="vaiJogo" class="forte" type="button">Escolher parceiro</button></div>
+</section>
+
+<section id="volei" hidden aria-labelledby="tVolei"><div><h2 id="tVolei">Vôlei de rua</h2><p>A quadra já está riscada no asfalto da mesma rua. A partida, 2 contra 2, chega na próxima versão.</p></div><div class="vai"><button id="voleiVolta" type="button">Voltar</button><button id="voleiTravinha" class="forte" type="button">Jogar travinha</button></div></section>
+
+<section id="pausa" class="cartaz" hidden aria-labelledby="tp"><h2 id="tp">Pausado</h2><button id="voltar" class="forte" type="button">Continuar</button><button id="verBotoes" type="button">O que cada botão faz</button><button id="mudaComando" type="button"></button><button id="reiniciar" type="button">Recomeçar</button><button id="som" type="button">Desligar som</button><button id="sair" type="button">Outra brincadeira</button></section>
+<section id="botoes" class="cartaz" hidden aria-labelledby="tBot"><h2 id="tBot">O que cada botão faz</h2><table id="tabBotoes"></table><p class="cel">No celular, os botões da tela mudam de nome conforme o lance.</p><button id="fechaBotoes" class="forte" type="button">Voltar</button></section>
+<section id="intervalo" class="cartaz" hidden aria-labelledby="tInt"><h2 id="tInt">Intervalo</h2><div id="intPlacar" class="placarao"></div><ul id="intLista" class="lances"></ul><button id="segundo" class="forte" type="button">Segundo tempo</button></section>
+<section id="fim" class="cartaz" hidden aria-labelledby="fimTitulo"><h2 id="fimTitulo"></h2><p id="fimTexto"></p><div id="fimPlacar" class="placarao"></div><ul id="fimLista" class="lances"></ul><p id="recorde"></p><button id="deNovo" class="forte" type="button">Revanche</button><button id="trocar" type="button">Trocar de craque</button><button id="fimInicio" type="button">Outra brincadeira</button></section>
+<noscript><p>Ative o JavaScript do navegador para jogar.</p></noscript>
+<script type="module">
+import('./js/jogo.js').catch(e => { console.error(e); const c = document.getElementById('carregando'); if (c) c.textContent = 'O 3D não abriu neste aparelho. Atualize o navegador ou tente em outro.'; });
+</script>
+</body>
+</html>

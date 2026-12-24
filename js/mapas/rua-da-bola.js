@@ -1,0 +1,28 @@
+/* A MESMA RUA 27, arrumada para jogar bola: os carros foram para as pontas, o asfalto ganhou
+   giz e a calçada virou calçada alta. O lado de cá não tem casa para não tampar a câmera.
+   O formato é o mesmo dos mapas do Esconde-Esconde. */
+const casas = [
+  ['casa', -21.5, -10, 0, { w: 9, d: 6.6, cor: '#e06a3a', faixa: '#fff1da', telhado: true }],
+  ['casa', -10, -10, 0, { w: 8, d: 6.6, cor: '#f3ead6', faixa: '#2f6fae' }],
+  ['casa', 9, -10, 0, { w: 8, d: 6.6, cor: '#7d8fd0', faixa: '#ffe08a' }],
+  ['casa', 20.5, -10, 0, { w: 9, d: 6.6, cor: '#f2a28a', faixa: '#7a3b4e', telhado: true }],
+  ['mangueira', -1, -13, 0, {}], ['monteAreia', 2.6, -9.6, 0, {}], ['tijolos', -3.4, -9, 90, {}],
+  ['muro', -5.9, -9.6, 90, { w: 5.4, cor: '#cf9a86' }], ['goiabeira', 14.8, -14.4, 0, {}],
+  ['calcadaAlta', 0, -5.2, 0, { w: 54.6, d: 2.4, h: .16 }], ['calcadaAlta', 0, 5.2, 180, { w: 54.6, d: 2.4, h: .16 }],
+  ['mureta', 0, 6.65, 0, { w: 54.6, cor: '#e8b36a' }],
+  ['kombi', 18.6, -2.4, 0, { cor: '#d9553f' }], ['fusca', -18.6, 2.5, 0, { cor: '#4aa3df' }], ['fusca', 24, 2.6, 180, { cor: '#f2c230' }],
+  ['carrinho', 13.9, -6, 0, {}], ['orelhao', -15, -6.1, 0, {}], ['banco', -4.9, -6.2, 0, {}],
+  ['postinho', -23, -4.8, 0, {}], ['postinho', 23, -4.8, 0, {}],
+  ['bandeirinhas', -7.5, 0, 0, { vao: 13 }], ['bandeirinhas', 7.5, 0, 0, { vao: 13 }],
+  ['goiabeira', -21, 12, 0, {}], ['goiabeira', 21, 12.5, 0, {}], ['moita', -15.5, 9, 0, {}], ['moita', 16.5, 9.4, 0, {}]
+];
+const base = {
+  tamanho: [56, 36], fundo: 'cidade', corChao: '#b98a5c', pique: { tipo: 'poste', x: 0, z: -6.15 },
+  ceu: {
+    inicio: { alto: '#4f9bd6', baixo: '#ffd08a', sol: '#ffd9a0', forca: 2.5, ambiente: 1.25 },
+    fim:    { alto: '#2c2f6c', baixo: '#e9775f', sol: '#ff8a5c', forca: 1.5, ambiente: 1.15 }
+  }
+};
+const chao = risco => [['grama', -16, 12, 18, 9], ['grama', 16, 12.5, 18, 8], ['asfalto', 0, 0, 56, 8], risco];
+export const TRAVINHA = { ...base, id: 'travinha', chao: chao(['campo', 0, 0, 25, 8]), pecas: casas };
+export const VOLEI = { ...base, id: 'volei', chao: chao(['quadra', 0, 0, 15, 7]), pecas: [...casas, ['redeVolei', 0, 0, 0, {}]] };
