@@ -47,3 +47,6 @@ body:not([data-jogo=volei]) .soV,[data-jogo=volei] .soT{display:none!important}
 @media(max-width:700px){#mapa{grid-template-columns:minmax(0,1fr)}#mapa h2{font-size:42px}#listaMapas button{flex:1;width:auto}#textoMapa{min-height:4.4em}}
 @media(max-height:480px){#mapa{padding-top:22px;gap:6px 16px;grid-template-columns:minmax(0,1fr) auto auto}#mapa h2{font-size:28px}#mapa .ficha p{font-size:13px;line-height:1.25;min-height:0}#listaMapas button{width:86px;font-size:17px;padding:5px;min-height:44px}#listaMapas svg{height:26px;object-fit:cover;margin-bottom:4px}#oculos{font-size:17px}#mapa .vai{flex-direction:column-reverse}#mapa .vai .forte{font-size:22px;min-height:48px}}
 #claro{position:absolute;inset:0;pointer-events:none;display:none}[data-sol=forte] #claro{display:block;background:radial-gradient(circle at 18% -8%,rgba(255,252,230,.85),rgba(255,240,190,.32) 26%,rgba(255,240,190,.08) 55%,transparent 72%)}[data-sol=oculos] #claro{display:block;background:linear-gradient(rgba(96,58,20,.13),rgba(96,58,20,.05))}
+
+/* leva de volta ao portal Tito Games */
+#inicio #maisJogos{position:fixed;top:max(14px,env(safe-area-inset-top));left:max(14px,env(safe-area-inset-left));display:block;width:auto;height:auto;min-height:48px;padding:8px 20px;border-radius:14px;background:var(--noite);color:var(--giz);font:900 22px/1 var(--t);text-align:center;box-shadow:none}
