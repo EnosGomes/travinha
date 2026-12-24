@@ -25,4 +25,4 @@ const base = {
 };
 const chao = risco => [['grama', -16, 12, 18, 9], ['grama', 16, 12.5, 18, 8], ['asfalto', 0, 0, 56, 8], risco];
 export const TRAVINHA = { ...base, id: 'travinha', chao: chao(['campo', 0, 0, 25, 8]), pecas: casas };
-export const VOLEI = { ...base, id: 'volei', chao: chao(['quadra', 0, 0, 15, 7]), pecas: [...casas, ['redeVolei', 0, 0, 0, {}]] };
+export const VOLEI = { ...base, id: 'volei', chao: chao(['quadra', 0, 0, 15, 7]), pecas: [...casas.map(p => p[0] === 'bandeirinhas' ? [p[0], p[1] < 0 ? -11.5 : 11.5, ...p.slice(2)] : p), ['redeVolei', 0, 0, 0, {}]] };

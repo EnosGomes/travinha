@@ -7,12 +7,16 @@ import { Boneco, PERSONAGENS } from './boneco.js';
 import { Juiz } from './juiz.js';
 import { CRAQUES, CORES, Craque } from './craques.js';
 import { Partida, CAMPO, NIVEIS, chaoEm } from './partida.js';
+import { Volei, QUADRA, FORMATOS } from './volei.js';
 import { som } from './som.js';
 
 const $ = i => document.getElementById(i), lerp = (a, b, t) => a + (b - a) * t, giro = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
 const guarda = { le(k, p) { try { return JSON.parse(localStorage.getItem('travinha-' + k)) ?? p; } catch { return p; } }, poe(k, v) { try { localStorage.setItem('travinha-' + k, JSON.stringify(v)); } catch {} } };
 /* nome, tecla, botão do Xbox, botão do PlayStation e número do botão no controle */
 const DRIBLES = [['pedalada', 'Pedalada', 'U', 'Y', '△', 3], ['elastico', 'Elástico', 'I', 'B', '○', 1], ['caneta', 'Caneta', 'O', 'LB', 'L1', 4], ['lencol', 'Lençol', 'P', 'LT', 'L2', 6], ['tabela', 'Calçada', 'L', '↓', '↓', 13]];
+const GESTOS = [['largada', 'Largada', 'U', 'Y', '△', 3], ['peixinho', 'Peixinho', 'I', 'B', '○', 1], ['bloqueio', 'Bloqueio', 'O', 'RB', 'R1', 5], ['viagem', 'Viagem', 'P', 'LT', 'L2', 6], ['trocar', 'Trocar', 'L', 'LB', 'L1', 4]];
+const NOMEV = { ace: 'Aces', cortada: 'Pontos de cortada', largada: 'Pontos de largada', bloqueio: 'Pontos de bloqueio', peixinho: 'Defesas de peixinho', erro: 'Erros' };
+let jogo = 'travinha'; const volei = () => jogo === 'volei', chips = () => volei() ? GESTOS : DRIBLES;
 const NOME = { pedalada: 'Pedalada', elastico: 'Elástico', caneta: 'Caneta', lencol: 'Lençol', tabela: 'Tabela na calçada', bicicleta: 'Bicicleta' };
 
 /* ================= CENA ================= */
@@ -40,7 +44,8 @@ const travesG = new THREE.Group(); cena.add(travesG); const redes = [-1, 1].map(
   const l = new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(p, 3)), new THREE.LineBasicMaterial({ color: '#fffaf0', transparent: true, opacity: .8 })); g.add(l); g.position.x = s * CAMPO.X; if (s < 0) g.rotation.y = Math.PI; travesG.add(g); return { l, t: 0 }; });
 
 /* bola */
-const bola = (() => { const c = document.createElement('canvas'); c.width = 256; c.height = 128; const g = c.getContext('2d'); g.fillStyle = '#fffdf6'; g.fillRect(0, 0, 256, 128); g.fillStyle = '#2b1b3d'; for (const [y, n, o] of [[8, 1, 0], [42, 5, 0], [86, 5, 26], [122, 1, 0]]) for (let i = 0; i < n; i++) { const w = n === 1 ? 128 : 13; g.beginPath(); g.ellipse(n === 1 ? 128 : o + i * 51.2 + 12, y, w, n === 1 ? 9 : 12, 0, 0, 7); g.fill(); } const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const m = new THREE.Mesh(new THREE.SphereGeometry(CAMPO.R, 20, 14), new THREE.MeshLambertMaterial({ map: t })); m.castShadow = true; cena.add(m); return m; })();
+const bolaV = (() => { const c = document.createElement('canvas'); c.width = 256; c.height = 128; const g = c.getContext('2d'); g.fillStyle = '#fff6e2'; g.fillRect(0, 0, 256, 128); ['#ffc93c', '#1f5fd0'].forEach((k, i) => { g.fillStyle = k; for (let j = 0; j < 3; j++) { const x = j * 85.3 + i * 42.6; g.beginPath(); g.moveTo(x, 0); g.bezierCurveTo(x + 34, 40, x - 20, 88, x + 14, 128); g.lineTo(x + 40, 128); g.bezierCurveTo(x + 6, 88, x + 60, 40, x + 26, 0); g.fill(); } }); g.strokeStyle = 'rgba(43,27,61,.5)'; g.lineWidth = 1.5; for (const y of [42, 86]) { g.beginPath(); g.moveTo(0, y); g.lineTo(256, y); g.stroke(); } const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const m = new THREE.Mesh(new THREE.SphereGeometry(QUADRA.R, 20, 14), new THREE.MeshLambertMaterial({ map: t })); m.castShadow = true; m.visible = false; cena.add(m); return m; })();
+const bolaT = (() => { const c = document.createElement('canvas'); c.width = 256; c.height = 128; const g = c.getContext('2d'); g.fillStyle = '#fffdf6'; g.fillRect(0, 0, 256, 128); g.fillStyle = '#2b1b3d'; for (const [y, n, o] of [[8, 1, 0], [42, 5, 0], [86, 5, 26], [122, 1, 0]]) for (let i = 0; i < n; i++) { const w = n === 1 ? 128 : 13; g.beginPath(); g.ellipse(n === 1 ? 128 : o + i * 51.2 + 12, y, w, n === 1 ? 9 : 12, 0, 0, 7); g.fill(); } const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const m = new THREE.Mesh(new THREE.SphereGeometry(CAMPO.R, 20, 14), new THREE.MeshLambertMaterial({ map: t })); m.castShadow = true; cena.add(m); return m; })(); let bola = bolaT;
 const rastro = Array.from({ length: 9 }, (_, i) => { const m = new THREE.Mesh(new THREE.SphereGeometry(CAMPO.R * (1 - i * .08), 8, 6), new THREE.MeshBasicMaterial({ color: '#fff6e2', transparent: true, opacity: .3 - i * .03, depthWrite: false })); m.visible = false; cena.add(m); return m; }); let trilha = [];
 /* sombra de onde a bola vai cair: ajuda a mirar a bicicleta */
 const mira = new THREE.Mesh(new THREE.RingGeometry(.2, .3, 24).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#ffc93c', transparent: true, opacity: .9, depthWrite: false })); mira.visible = false; cena.add(mira);
@@ -53,31 +58,35 @@ const publico = [[-9.2, 0], [-7.6, 1], [-4.9, 2, 1], [3.6, 3], [5.2, 4], [10.4, 
 const juiz = new Juiz(cena); let tPiu = 0; function apita(n = 1, braco = '') { som.apito(n); juiz.apita(.35 + n * .3, braco); tPiu = .4 + n * .3; $('piu').textContent = n > 1 ? 'Pri-pri!' : 'Priiii!'; }
 
 /* ================= ESTADO ================= */
-let fase = 'inicio', etapa = 0, nivel = guarda.le('nivel', 'normal'), cor = guarda.le('cor', 'vermelho'), quem = guarda.le('quem', 0), mate = guarda.le('mate', 5), comando = guarda.le('comando', 'dupla'), visao = guarda.le('camera', innerWidth < innerHeight ? 'tras' : 'lado'), pausado = false, lento = 0, tremor = 0, resto = 0, partida = null, bonecos = [], corDe = [];
+let fase = 'inicio', etapa = 0, nivel = guarda.le('nivel', 'normal'), cor = guarda.le('cor', 'vermelho'), quem = guarda.le('quem', 0), mate = guarda.le('mate', 5), comando = guarda.le('comando', 'dupla'), formato = guarda.le('formato', 'curto'), visao = guarda.le('camera', innerWidth < innerHeight ? 'tras' : 'lado'), pausado = false, lento = 0, tremor = 0, resto = 0, partida = null, bonecos = [], corDe = [];
 if (!NIVEIS[nivel]) nivel = 'normal'; if (!CORES[cor]) cor = 'vermelho'; if (!CRAQUES[quem]) quem = 0; if (!CRAQUES[mate] || mate === quem) mate = (quem + 1) % 6;
 function limpa() { bonecos.forEach(b => b.fora()); bonecos = []; }
-function mostra(id) { for (const s of ['inicio', 'menu', 'escolha', 'volei', 'pausa', 'botoes', 'intervalo', 'fim']) $(s).hidden = s !== id; document.body.dataset.fase = fase; painel = id && $(id); }
+function mostra(id) { for (const s of ['inicio', 'menu', 'escolha', 'pausa', 'botoes', 'intervalo', 'fim']) $(s).hidden = s !== id; document.body.dataset.fase = fase; painel = id && $(id); }
 let painel = null;
 
 /* a fila dos craques, atrás dos menus */
-function fila(c = cor) { limpa(); bonecos = CRAQUES.map((d, i) => { const b = new Craque(d, CORES[c]); b.g.position.set((i - 2.5) * .95, 0, .4 + Math.abs(i - 2.5) * -.12); b.g.rotation.y = (2.5 - i) * .06; cena.add(b.g); return b; }); posa(); }
+const meio = () => volei() ? -4.3 : 0; /* no vôlei a turma posa de um lado da rede */
+function fila(c = cor) { limpa(); bonecos = CRAQUES.map((d, i) => { const b = new Craque(d, CORES[c]); b.g.position.set(meio() + (i - 2.5) * .95, 0, .4 + Math.abs(i - 2.5) * -.12); b.g.rotation.y = (2.5 - i) * .06; cena.add(b.g); return b; }); posa(); }
 function posa() { bonecos.forEach((b, i) => { b.v = 0; b.pose = fase === 'escolha' ? (i === (etapa ? mate : quem) ? 'festa' : 'pe') : i % 2 ? 'festa' : 'pe'; b.g.visible = !(fase === 'escolha' && etapa && i === quem); }); }
-function inicio() { fase = 'inicio'; partida = null; pausado = false; carrega(TRAVINHA); luz(0); fila(); $('jogando').hidden = true; mostra('inicio'); }
-function menu() { fase = 'menu'; partida = null; pausado = false; carrega(TRAVINHA); luz(0); fila(); $('jogando').hidden = true; mostra('menu'); $('menu').scrollTop = 0; $('jogar').focus({ preventScroll: true }); }
-function abreVolei() { som.liga(); fase = 'volei'; carrega(VOLEI); luz(.25); limpa(); const t = [[0, 'vermelho', -4.6, -1.2], [5, 'vermelho', -2, 1.6], [2, 'azul', 1.7, -1.3], [3, 'azul', 4.6, 1.3]]; bonecos = t.map(([i, c, x, z]) => { const b = new Craque(CRAQUES[i], CORES[c]); b.g.position.set(x, 0, z); b.g.rotation.y = x < 0 ? Math.PI / 2 : -Math.PI / 2; b.pose = 'festa'; b.v = 0; cena.add(b.g); return b; }); mostra('volei'); $('voleiTravinha').focus(); }
-function escolha(e = 0) { fase = 'escolha'; etapa = e; carrega(TRAVINHA); luz(0); if (bonecos.length !== 6) fila(); $('jogando').hidden = true; mostra('escolha'); apresenta(); $('vaiJogo').focus(); }
+/* troca de brincadeira: mapa, bola, textos e botões */
+function abre(j) { jogo = j; document.body.dataset.jogo = j; bola.visible = false; bola = volei() ? bolaV : bolaT; bola.visible = true; $('titulo').textContent = volei() ? 'Vôlei de rua' : 'Travinha'; pintaFormato(); poeChips(); poeTabela(); }
+const pintaFormato = () => { $('resumo').textContent = volei() ? 'Três toques, rede armada e asfalto quente. Ganha com dois pontos de diferença.' : 'Dois tempos de 5 minutos. Quem ganha fica na rua.'; };
+const mapaDo = () => volei() ? VOLEI : TRAVINHA;
+function inicio() { fase = 'inicio'; partida = null; pausado = false; abre('travinha'); carrega(TRAVINHA); luz(0); fila(); $('jogando').hidden = true; mostra('inicio'); }
+function menu(j = jogo) { fase = 'menu'; partida = null; pausado = false; abre(j); carrega(mapaDo()); luz(0); fila(); $('jogando').hidden = true; mostra('menu'); $('menu').scrollTop = 0; $('jogar').focus({ preventScroll: true }); }
+function escolha(e = 0) { fase = 'escolha'; etapa = e; carrega(mapaDo()); luz(0); if (bonecos.length !== 6) fila(); $('jogando').hidden = true; mostra('escolha'); apresenta(); $('vaiJogo').focus(); }
 function apresenta(i) {
   if (i !== undefined) { if (etapa) { if (i === quem) return; mate = i; } else { quem = i; if (mate === quem) mate = (quem + 1) % 6; } som.nota(500 + i * 60, 700 + i * 60, .12, .16, 'triangle'); guarda.poe('quem', quem); guarda.poe('mate', mate); }
-  const s = etapa ? mate : quem, d = CRAQUES[s]; $('passoQuem').textContent = etapa ? 'Quem joga com você?' : 'Quem é você na rua?'; $('nomeQuem').textContent = d.nome; $('domQuem').textContent = `${d.dom}. ${d.texto}`; $('vaiJogo').textContent = etapa ? 'Bora jogar' : 'Escolher parceiro'; [...$('rostos').children].forEach((b, j) => { b.setAttribute('aria-pressed', j === s); b.disabled = !!etapa && j === quem; }); posa();
+  const s = etapa ? mate : quem, d = CRAQUES[s]; $('passoQuem').textContent = etapa ? 'Quem joga com você?' : 'Quem é você na rua?'; $('nomeQuem').textContent = d.nome; $('domQuem').textContent = volei() ? `${d.volei.dom}. ${d.volei.texto}` : `${d.dom}. ${d.texto}`; $('vaiJogo').textContent = etapa ? 'Bora jogar' : 'Escolher parceiro'; [...$('rostos').children].forEach((b, j) => { b.setAttribute('aria-pressed', j === s); b.disabled = !!etapa && j === quem; }); posa();
 }
 
 /* ================= A PARTIDA ================= */
 function comeca() {
   som.liga(); const outros = CRAQUES.map((_, i) => i).filter(i => i !== quem && i !== mate).sort(() => Math.random() - .5), ids = [quem, mate, outros[0], outros[1]], rival = cor === 'vermelho' ? 'azul' : 'vermelho'; corDe = [CORES[cor], CORES[rival]];
-  carrega(TRAVINHA); limpa(); bonecos = ids.map((i, k) => { const b = new Craque(CRAQUES[i], corDe[k >> 1]); cena.add(b.g); return b; });
-  partida = new Partida([[CRAQUES[quem], CRAQUES[mate]], [CRAQUES[outros[0]], CRAQUES[outros[1]]]], nivel, evento, true, undefined, comando === 'solo'); fase = 'partida'; juiz.vai(0); pausado = false; lento = 0; resto = 0; trilha = []; teclas.clear(); ctl.chute = false; ctl.passe = ctl.troca = false; ctl.drible = null; foco.x = 0; foco.z = 0;
+  carrega(mapaDo()); limpa(); bonecos = ids.map((i, k) => { const b = new Craque(CRAQUES[i], corDe[k >> 1]); cena.add(b.g); return b; });
+  const times = [[CRAQUES[quem], CRAQUES[mate]], [CRAQUES[outros[0]], CRAQUES[outros[1]]]]; partida = volei() ? new Volei(times, nivel, eventoVolei, true, formato, comando === 'solo') : new Partida(times, nivel, evento, true, undefined, comando === 'solo'); if (volei()) juiz.vai(1.1); hudA = ''; fase = 'partida'; juiz.vai(0); pausado = false; lento = 0; resto = 0; trilha = []; teclas.clear(); ctl.chute = false; ctl.passe = ctl.troca = false; ctl.drible = null; foco.x = 0; foco.z = 0;
   [0, 1].forEach(t => { $('time' + t).style.background = corDe[t].camisa; $('nomeTime' + t).textContent = corDe[t].nome; }); nomes.forEach((n, i) => { n.textContent = i ? CRAQUES[ids[i]].nome : 'Você'; n.style.background = corDe[i >> 1].camisa; }); nomes[0].textContent = CRAQUES[quem].nome;
-  placar(); $('jogando').hidden = false; mostra(''); $('tela').focus?.(); document.activeElement?.blur?.(); fala('Bola no meio!', 'viu');
+  placar(); $('jogando').hidden = false; mostra(''); $('tela').focus?.(); document.activeElement?.blur?.(); fala(volei() ? vaiSacar() : 'Bola no meio!', 'viu');
 }
 function placar() { $('gols0').textContent = partida.gols[0]; $('gols1').textContent = partida.gols[1]; }
 const ladoDe = x => Math.max(-.9, Math.min(.9, (x - foco.x) / 9)), meu = p => p.time === 0;
@@ -98,14 +107,28 @@ function evento(e, d) {
   else if (e === 'pediu') { fala('Toca aqui!', '', 900); som.nota(700, 940, .1, .12, 'triangle'); }
   else if (e === 'fora') { apita(1); if (d.chute) { som.uuh(); fala(Math.abs(d.z) < 1.8 ? 'Passou raspando!' : 'Para fora!', '', 1400); } } else if (e === 'apito') apita(1);
   else if (e === 'gol') { placar(); apita(2, 'gol'); som.torcida(d.time ? .5 : 1); tremor = .5; festa = 3; const s = partida.b.x > 0 ? 1 : 0; redes[s].t = 1; if (d.tipo === 'bicicleta' && !d.contra && !calmo) lento = .5; const n = d.p?.d.nome; fala(d.contra ? 'Gol contra!' : d.tipo === 'bicicleta' ? `Golaço de bicicleta! ${n}!` : d.tipo === 'voleio' ? `De voleio! ${n}!` : d.dist > 8 ? `De longe! ${n}!` : n ? `Gol! ${n}!` : 'Gol!', d.time ? 'ruim' : 'bom', 2700); $('gols' + d.time).classList.remove('pula'); void $('gols' + d.time).offsetWidth; $('gols' + d.time).classList.add('pula'); }
-  else if (e === 'intervalo') { apita(2, 'fim'); solta(); $('intPlacar').innerHTML = numeros(); $('intLista').innerHTML = numerosLances(); fase = 'intervalo'; mostra('intervalo'); $('segundo').focus(); }
+  else if (e === 'intervalo') { apita(2, 'fim'); solta(); $('tInt').textContent = 'Intervalo'; $('segundo').textContent = 'Segundo tempo'; $('intPlacar').innerHTML = numeros(); $('intLista').innerHTML = numerosLances(); fase = 'intervalo'; mostra('intervalo'); $('segundo').focus(); }
   else if (e === 'fim') acaba();
 }
-const numeros = () => `<b style="background:${corDe[0].camisa}">${partida.gols[0]}</b><i>x</i><b style="background:${corDe[1].camisa}">${partida.gols[1]}</b>`;
-const numerosLances = () => { const [a, b] = partida.stats, t = a.posse + b.posse || 1, l = [['Posse de bola', Math.round(a.posse / t * 100) + '%', 100 - Math.round(a.posse / t * 100) + '%'], ['Chutes', a.chutes, b.chutes]]; for (const k in NOME) if (a[k] || b[k]) l.push([NOME[k], a[k], b[k]]); return l.map(([n, x, y]) => `<li><b>${x}</b><span>${n}</span><b>${y}</b></li>`).join(''); };
+const vaiSacar = () => { const p = partida.sacador; return p.time ? `Saque de ${p.d.nome}` : partida.ativo === p ? 'Seu saque!' : `${p.d.nome} saca`; };
+function eventoVolei(e, d) {
+  const px = d?.p ? ladoDe(d.p.x) : ladoDe(d?.x || 0);
+  if (e === 'saque') { som.chute(d.viagem ? .9 : .45, px); som.apito(1); juiz.apita(.5); tPiu = .6; $('piu').textContent = 'Priiii!'; }
+  else if (e === 'manchete' || e === 'graca') { som.chute(.12, px); if (d.peixe) { fala('Que defesa!', meu(d.p) ? 'bom' : 'ruim', 1100); som.eita(); festa = .8; } }
+  else if (e === 'levanta') som.toque(px); else if (e === 'mergulha') { som.vento(); poeira(d.p.x, d.p.z); }
+  else if (e === 'cortada') { som.chute(d.pinta ? 1 : .7, px); som.chiado(2100, .07, .35, px); if (d.pinta) { tremor = .2; if (meu(d.p)) fala('Na pinta!', 'bom', 900); } }
+  else if (e === 'largada') som.toque(px); else if (e === 'bloqueou') { som.quina(px); tremor = .25; fala('Bloqueio!', meu(d.p) ? 'bom' : 'ruim', 1000); som.eita(); }
+  else if (e === 'rede') som.chiado(500, .22, .3); else if (e === 'fita') { som.toque(0); som.uuh(); } else if (e === 'quica') som.quica(d.f, px); else if (e === 'caiu') poeira(d.x, d.z);
+  else if (e === 'trocou') som.nota(620, 760, .07, .1, 'triangle'); else if (e === 'modoSaque') fala(d ? 'Saque viagem' : 'Saque normal', '', 900); else if (e === 'aviso') fala(d, '', 1400);
+  else if (e === 'ponto') { placar(); apita(1, 'gol'); festa = 1.6; const nosso = !d.time, n = d.p?.d.nome; som.torcida(nosso ? .6 : .25); const T = { ace: `Ace de ${n}!`, cortada: `Cravou! ${n}!`, largada: `Largadinha de ${n}!`, bloqueio: `Paredão de ${n}!`, rede: 'Na rede!', fora: 'Fora!', erro: 'Caiu do lado errado!', caiu: 'Ponto!' }; setTimeout(() => partida && fala(T[d.como], nosso ? 'bom' : 'ruim', 1500), 60); $('gols' + d.time).classList.remove('pula'); void $('gols' + d.time).offsetWidth; $('gols' + d.time).classList.add('pula'); }
+  else if (e === 'intervalo') { apita(2, 'fim'); solta(); $('tInt').textContent = `Fim do ${partida.tempo}º set`; $('segundo').textContent = 'Próximo set'; $('intPlacar').innerHTML = numeros(); $('intLista').innerHTML = numerosLances(); fase = 'intervalo'; mostra('intervalo'); $('segundo').focus(); }
+  else if (e === 'fim') acaba();
+}
+const numeros = () => placarFinal(...(volei() && fase === 'fim' && partida.alvos.length > 1 ? partida.sets : partida.gols)); const placarFinal = (a, b) => `<b style="background:${corDe[0].camisa}">${a}</b><i>x</i><b style="background:${corDe[1].camisa}">${b}</b>`;
+const numerosLances = () => { if (volei()) { const [a, b] = partida.stats, l = partida.parciais.length > 1 ? partida.parciais.map(([x, y], i) => [`${i + 1}º set`, x, y]) : []; for (const k in NOMEV) if (a[k] || b[k]) l.push([NOMEV[k], a[k], b[k]]); return l.map(([n, x, y]) => `<li><b>${x}</b><span>${n}</span><b>${y}</b></li>`).join(''); } const [a, b] = partida.stats, t = a.posse + b.posse || 1, l = [['Posse de bola', Math.round(a.posse / t * 100) + '%', 100 - Math.round(a.posse / t * 100) + '%'], ['Chutes', a.chutes, b.chutes]]; for (const k in NOME) if (a[k] || b[k]) l.push([NOME[k], a[k], b[k]]); return l.map(([n, x, y]) => `<li><b>${x}</b><span>${n}</span><b>${y}</b></li>`).join(''); };
 function acaba() {
-  const [a, b] = partida.gols, r = guarda.le('placar', { v: 0, e: 0, d: 0 }); r[a > b ? 'v' : a < b ? 'd' : 'e']++; guarda.poe('placar', r); apita(3, 'fim'); solta(); fase = 'fim'; if (a > b) som.ganhou(); else if (a < b) som.mae();
-  $('fimTitulo').textContent = a > b ? 'A rua é de vocês!' : a < b ? 'Perderam o asfalto' : 'Empatou'; $('fimTexto').textContent = a > b ? 'Quem perdeu busca a bola no quintal.' : a < b ? 'Quem ganha fica. Peça revanche antes de escurecer.' : 'Ninguém sai da rua devendo nada.'; $('fimPlacar').innerHTML = numeros(); $('fimLista').innerHTML = numerosLances(); $('recorde').textContent = `Até aqui: ${r.v} ${r.v === 1 ? 'vitória' : 'vitórias'}, ${r.e} ${r.e === 1 ? 'empate' : 'empates'}, ${r.d} ${r.d === 1 ? 'derrota' : 'derrotas'}`;
+  const [a, b] = volei() ? partida.sets : partida.gols, chave = volei() ? 'placarVolei' : 'placar', r = guarda.le(chave, { v: 0, e: 0, d: 0 }); r[a > b ? 'v' : a < b ? 'd' : 'e']++; guarda.poe(chave, r); apita(3, 'fim'); solta(); fase = 'fim'; if (a > b) som.ganhou(); else if (a < b) som.mae();
+  $('fimTitulo').textContent = a > b ? 'A rua é de vocês!' : a < b ? volei() ? 'Perderam a quadra' : 'Perderam o asfalto' : 'Empatou'; $('fimTexto').textContent = a > b ? 'Quem perdeu busca a bola no quintal.' : a < b ? 'Quem ganha fica. Peça revanche antes de escurecer.' : 'Ninguém sai da rua devendo nada.'; $('fimPlacar').innerHTML = numeros(); $('fimLista').innerHTML = numerosLances(); $('recorde').textContent = `Até aqui: ${r.v} ${r.v === 1 ? 'vitória' : 'vitórias'}, ${r.e} ${r.e === 1 ? 'empate' : 'empates'}, ${r.d} ${r.d === 1 ? 'derrota' : 'derrotas'}`;
   partida.js.forEach((p, i) => { bonecos[i].pose = (p.time ? b > a : a > b) ? 'festa' : a === b ? 'pe' : 'senta'; }); mostra('fim'); $('deNovo').focus();
 }
 function pausa(v = !pausado) { if (fase !== 'partida') return; pausado = v; if (v) pintaComando(); mostra(v ? 'pausa' : ''); solta(); if (v) $('voltar').focus(); else document.activeElement?.blur?.(); }
@@ -120,13 +143,13 @@ const teclas = new Set(), ctl = { x: 0, z: 0, corre: false, chute: false, rastei
 function solta() { teclas.clear(); chuteDedo = false; dedo.x = dedo.y = 0; esq = null; $('alavanca').firstElementChild.style.transform = ''; }
 const jogando = () => fase === 'partida' && !pausado;
 /* Esc ou B: um passo para trás */
-function volta() { if (painel === $('botoes')) fechaBotoes(); else if (fase === 'partida') pausa(); else if (fase === 'menu' || fase === 'volei') inicio(); else if (fase === 'escolha') etapa ? escolha(0) : menu(); }
+function volta() { if (painel === $('botoes')) fechaBotoes(); else if (fase === 'partida') pausa(); else if (fase === 'menu') inicio(); else if (fase === 'escolha') etapa ? escolha(0) : menu(); }
 addEventListener('keydown', e => {
   if (e.code === 'Escape' || (e.code === 'KeyP' && pausado)) { e.preventDefault(); volta(); return; }
   usaPad('');
   if (!jogando() || e.ctrlKey || e.metaKey) return; if (/^(Arrow|Space|Enter|Digit[1-5])/.test(e.code)) e.preventDefault(); if (e.repeat) return; teclas.add(e.code);
   if (e.code === 'KeyV') trocaVisao();
-  if (e.code === 'KeyK' || e.code === 'Enter') ctl.passe = true; const i = /^Digit[1-5]$/.test(e.code) ? +e.code[5] - 1 : DRIBLES.findIndex(d => 'Key' + d[2] === e.code); if (i >= 0) ctl.drible = DRIBLES[i][0];
+  if (e.code === 'KeyK' || e.code === 'Enter') ctl.passe = true; const i = /^Digit[1-5]$/.test(e.code) ? +e.code[5] - 1 : chips().findIndex(d => 'Key' + d[2] === e.code); if (i >= 0) aciona(chips()[i][0]);
 });
 addEventListener('keyup', e => teclas.delete(e.code)); addEventListener('blur', () => { solta(); if (jogando() && partida.est === 'jogo') pausa(true); });
 const tela = $('tela');
@@ -134,7 +157,8 @@ tela.addEventListener('pointerdown', e => { if (!jogando()) return; if (e.pointe
 addEventListener('pointermove', e => { if (esq?.id !== e.pointerId) return; let x = (e.clientX - esq.x) / 48, y = (e.clientY - esq.y) / 48; const m = Math.hypot(x, y); if (m > 1) { x /= m; y /= m; } dedo.x = x; dedo.y = y; $('alavanca').firstElementChild.style.transform = `translate(${x * 34}px,${y * 34}px)`; });
 const larga = e => { if (esq?.id === e.pointerId) { esq = null; dedo.x = dedo.y = 0; $('alavanca').firstElementChild.style.transform = ''; } if (chuteDedo === e.pointerId) chuteDedo = false; }; addEventListener('pointerup', larga); addEventListener('pointercancel', larga); addEventListener('contextmenu', e => { if (jogando()) e.preventDefault(); });
 $('bChute').addEventListener('pointerdown', e => { e.preventDefault(); chuteDedo = e.pointerId; }); $('bPasse').addEventListener('pointerdown', e => { e.preventDefault(); ctl.passe = true; });
-$('dribles').replaceChildren(...DRIBLES.map(([id, n, k]) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.id = id; b.tabIndex = -1; b.innerHTML = `<span>${n}</span><kbd>${k}</kbd>`; b.addEventListener('pointerdown', e => { e.preventDefault(); ctl.drible = id; }); return b; }));
+const aciona = id => { if (id === 'trocar') ctl.troca = true; else ctl.drible = id; };
+const poeChips = () => $('dribles').replaceChildren(...chips().map(([id, n, ...k]) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.id = id; b.tabIndex = -1; b.innerHTML = `<span>${n}</span><kbd>${k[pad.tipo === 'ps' ? 2 : pad.tipo ? 1 : 0]}</kbd>`; b.addEventListener('pointerdown', e => { e.preventDefault(); aciona(id); }); return b; }));
 /* a câmera é escolha sua: 'tras' segue o ataque pelas costas, 'lado' é a da TV. O tamanho da janela não muda isso */
 const porTras = () => visao === 'tras';
 function leControles() {
@@ -142,7 +166,7 @@ function leControles() {
   x += dedo.x; y += dedo.y; let corre = T('ShiftLeft', 'ShiftRight') || Math.hypot(dedo.x, dedo.y) > .86, chute = T('KeyJ', 'Space') || chuteDedo !== false;
   ctl.rasteiro = T('KeyQ');
   if (pad.g) { const z = v => Math.abs(v) > .2 ? v : 0; x += z(pad.g.axes[0] || 0); y += z(pad.g.axes[1] || 0); corre ||= aperta(7); chute ||= aperta(2); ctl.rasteiro ||= aperta(5);
-    if (novo(0)) ctl.passe = true; if (partida.dono?.time === 0) { for (const d of DRIBLES) if (novo(d[5])) ctl.drible = d[0]; } else if (novo(4)) ctl.troca = true; if (novo(9)) pausa(); if (novo(8)) trocaVisao(); }
+    if (novo(0)) ctl.passe = true; if (volei()) { for (const d of GESTOS) if (novo(d[5])) aciona(d[0]); } else if (partida.dono?.time === 0) { for (const d of DRIBLES) if (novo(d[5])) ctl.drible = d[0]; } else if (novo(4)) ctl.troca = true; if (novo(9)) pausa(); if (novo(8)) trocaVisao(); }
   const n = Math.hypot(x, y); if (n > 1) { x /= n; y /= n; } const s = partida.sent(0); if (porTras()) { ctl.x = -y * s; ctl.z = x * s; } else { ctl.x = x; ctl.z = y; } ctl.corre = corre; ctl.chute = chute;
 }
 /* o controle é lido uma vez por quadro, e cada aperto vale uma vez só: novo() gasta o aperto */
@@ -154,7 +178,7 @@ function lePad() {
   pad.antes = pad.agora; const g = pad.g; if (!g) { pad.agora = []; return; } pad.agora = g.buttons.map(b => b.pressed || b.value > .5); const ex = g.axes[0] || 0, ey = g.axes[1] || 0; pad.agora[40] = aperta(13) || aperta(15) || ex > .6 || ey > .6; pad.agora[41] = aperta(12) || aperta(14) || ex < -.6 || ey < -.6;
   if (usa) usaPad(/054c|playstation|dualshock|dualsense|^wireless controller/i.test(g.id) ? 'ps' : 'xbox');
 }
-function usaPad(t) { if (t === pad.tipo) return; pad.tipo = t; [...$('dribles').children].forEach((b, i) => { b.lastElementChild.textContent = DRIBLES[i][t === 'ps' ? 4 : t ? 3 : 2]; }); }
+function usaPad(t) { if (t === pad.tipo) return; pad.tipo = t; [...$('dribles').children].forEach((b, i) => { b.lastElementChild.textContent = chips()[i][t === 'ps' ? 4 : t ? 3 : 2]; }); }
 function menuControle() {
   if (!pad.g || jogando() || !painel) return; const l = [...painel.querySelectorAll('button:not(:disabled),summary')].filter(e => e.offsetParent), i = l.indexOf(document.activeElement);
   if (painel === $('botoes')) { const y = pad.g.axes[1] || 0; painel.scrollTop += (Math.abs(y) > .2 ? y : aperta(13) ? 1 : aperta(12) ? -1 : 0) * 11; }
@@ -169,39 +193,45 @@ function passo(dt) {
   if (fase !== 'partida' || !partida) return; leControles(); let k = 1; if (lento > 0) { lento -= dt; k = .3; } resto += dt * k; let n = 0;
   while (resto >= 1 / 60 && n++ < 4 && fase === 'partida') { resto -= 1 / 60; partida.passo(1 / 60, ctl); ctl.passe = ctl.troca = false; ctl.drible = null; } if (resto > .1) resto = 0;
   const b = partida.b; if (!partida.dono && Math.hypot(b.vx, b.vz) > 9) { trilha.unshift([b.x, b.y, b.z]); trilha.length = Math.min(trilha.length, 18); } else trilha.length = Math.max(0, trilha.length - 2);
-  luz(((partida.tempo - 1) + 1 - partida.relogio / partida.dur) / 2);
+  luz(volei() ? Math.min(1, (partida.tempo - 1 + Math.max(...partida.gols) / partida.alvo) / partida.alvos.length) : ((partida.tempo - 1) + 1 - partida.relogio / partida.dur) / 2);
 }
 function desenhaPartida(dt) {
   const P = partida, b = P.b; P.js.forEach((p, i) => {
     const q = bonecos[i]; q.g.position.set(p.x, p.y, p.z); q.g.rotation.y = p.r; q.v = Math.hypot(p.vx, p.vz);
-    if (fase !== 'fim') q.pose = P.est === 'gol' ? (p.time === P.quemFez ? 'festa' : 'pe') : p.stun > 0 && !p.mov ? p.caiu ? 'senta' : 'susto' : 'pe'; q.mexe(dt * (lento > 0 ? .3 : 1), p.mov);
-    const a = aneis[i], eu = p === P.ativo; a.visible = fase === 'partida'; a.position.set(p.x, p.y + .02, p.z); a.material.color.set(corDe[p.time].anel); a.material.opacity = eu ? 1 : .5; a.scale.setScalar(eu ? 1.18 : .9);
+    if (fase !== 'fim') q.pose = P.est === 'gol' || (P.est === 'ponto' && !p.mov) ? (p.time === P.quemFez ? 'festa' : 'pe') : p.stun > 0 && !p.mov ? p.caiu ? 'senta' : 'susto' : 'pe'; q.mexe(dt * (lento > 0 ? .3 : 1), p.mov);
+    const a = aneis[i], eu = p === P.ativo; a.visible = fase === 'partida'; a.position.set(p.x, (p.chao ?? p.y) + .02, p.z); a.material.color.set(corDe[p.time].anel); a.material.opacity = eu ? 1 : .5; a.scale.setScalar(eu ? 1.18 : .9);
   });
   const s = P.ativo; seta.visible = fase === 'partida'; seta.position.set(s.x, s.y + 1.95 + Math.sin(tt * 5) * .05, s.z); seta.rotation.y = tt * 2;
   const dx = b.x - bola.position.x, dz = b.z - bola.position.z, d = Math.hypot(dx, dz); if (d > 1e-4 && d < 2) { v3.set(dz / d, 0, -dx / d); bola.rotateOnWorldAxis(v3, d / CAMPO.R); } bola.position.set(b.x, b.y, b.z); bola.visible = true;
   rastro.forEach((m, i) => { const t = trilha[i * 2 + 1]; m.visible = !!t; if (t) m.position.set(...t); });
-  const cai = P.noAr() && P.est === 'jogo' && b.y > .8; mira.visible = cai; if (cai) { const q = P.em(P.cai(chaoEm(b.z) + CAMPO.R)); mira.position.set(q.x, chaoEm(q.z) + .03, q.z); mira.scale.setScalar(1 + Math.sin(tt * 12) * .12); }
+  if (volei()) { const t = P.noAr() ? Math.max(0, P.cai(chaoEm(b.z) + QUADRA.R)) : 0; mira.visible = P.noAr(); if (mira.visible) { const q = P.em(t), tc = P.cai(2.5), sua = P.resp === s && P.tq(0) >= 1, ja = sua && tc >= .16 && tc <= .56; mira.position.set(q.x, chaoEm(q.z) + .03, q.z); mira.scale.setScalar(1 + Math.min(1.6, Math.max(0, sua ? tc : t * .5)) * 1.1); mira.material.color.set(ja ? '#5fe07a' : P.fora(q) ? '#ff5a45' : '#ffc93c'); } return; }
+  mira.material.color.set('#ffc93c'); const cai = P.noAr() && P.est === 'jogo' && b.y > .8; mira.visible = cai; if (cai) { const q = P.em(P.cai(chaoEm(b.z) + CAMPO.R)); mira.position.set(q.x, chaoEm(q.z) + .03, q.z); mira.scale.setScalar(1 + Math.sin(tt * 12) * .12); }
 }
 function desenha(dt) {
-  tt += dt; const naRua = partida && ['partida', 'intervalo', 'fim'].includes(fase); if (naRua) desenhaPartida(dt); else { bonecos.forEach(b => b.mexe(dt)); [...aneis, ...rastro, mira, seta].forEach(m => { m.visible = false; }); const c = bonecos[etapa ? mate : quem]; if (fase === 'volei') bola.position.set(.7, 2.9 + Math.abs(Math.sin(tt * 2)) * .5, 0); else if (fase === 'escolha' && c) bola.position.set(c.g.position.x + .3, .15 + Math.abs(Math.sin(tt * 4)) * .35, c.g.position.z + .45); else bola.position.set(.1, .15, 1.3); }
+  tt += dt; const naRua = partida && ['partida', 'intervalo', 'fim'].includes(fase); if (naRua) desenhaPartida(dt); else { bonecos.forEach(b => b.mexe(dt)); [...aneis, ...rastro, mira, seta].forEach(m => { m.visible = false; }); const c = bonecos[etapa ? mate : quem]; if (fase === 'escolha' && c) bola.position.set(c.g.position.x + .3, .15 + Math.abs(Math.sin(tt * 4)) * .35, c.g.position.z + .45); else bola.position.set(meio() + .1, .15, 1.3); bola.visible = true; }
   festa -= dt; publico.forEach((b, i) => { b.v = 0; b.pose = festa > 0 && b.base === 'pe' ? 'festa' : b.base; b.anda(dt); b.g.rotation.y = naRua ? Math.atan2(partida.b.x - b.g.position.x, partida.b.z - b.g.position.z) * .8 : 0; }); cuidaJuiz(dt, naRua);
   for (const m of po) if (m.t > 0) { m.t -= dt; m.v[1] -= 6 * dt; m.position.x += m.v[0] * dt; m.position.y = Math.max(.05, m.position.y + m.v[1] * dt); m.position.z += m.v[2] * dt; m.material.opacity = m.t * 1.6; m.visible = m.t > 0; }
   for (const r of redes) { if (r.t > 0) r.t -= dt; const k = Math.max(0, r.t); r.l.scale.x = 1 + Math.sin(tt * 34) * k * .16 + k * .12; }
   camera(dt, naRua); rend.render(cena, cam);
 }
 function cuidaJuiz(dt, naRua) {
-  if (naRua) juiz.segue(dt, partida.b.x, partida.b.x, partida.b.z); else { juiz.vai(fase === 'volei' ? .3 : 1.75, -4.75); juiz.segue(dt, null, 0, 6); }
+  if (naRua) volei() ? juiz.segue(dt, 1.1, partida.b.x, partida.b.z) : juiz.segue(dt, partida.b.x, partida.b.x, partida.b.z); else { juiz.vai(meio() + 1.75, -4.75); juiz.segue(dt, null, 0, 6); }
   if (tPiu > 0) tPiu -= dt;
 }
 function camera(dt, naRua) {
   const W = innerWidth, H = innerHeight, pe = porTras(); cam.aspect = W / H; let fov = 40, ox = 0, oy = 0; const muda = faseCam !== (naRua ? 'rua' + pe : fase); faseCam = naRua ? 'rua' + pe : fase;
-  if (naRua) {
+  if (naRua && volei()) { /* a quadra é pequena: a câmera quase não sai do lugar */
+    const b = partida.b, s = partida.sent(0), k = 1 - Math.exp(-2.6 * dt), deitada = W > H; foco.x += (Math.max(-7, Math.min(7, b.x)) - foco.x) * k; foco.z += (b.z - foco.z) * k;
+    if (pe) { fov = deitada ? 46 : 66; pos.set(-s * (deitada ? 13.6 : 14.8), deitada ? 5.4 : 6.4, foco.z * .22); alvo.set(s * (deitada ? 1.2 : .8), deitada ? .95 : .7, foco.z * .2); oy = deitada ? 0 : H * .1; }
+    else { fov = Math.max(38, Math.min(76, 2 * Math.atan(.6 / cam.aspect) * 180 / Math.PI)); pos.set(foco.x * .28, 5.6, 14.2); alvo.set(foco.x * .3, 1.15, -.3); }
+    if (tremor > 0) { tremor -= dt; if (!calmo) alvo.y += Math.sin(tt * 60) * tremor * .1; }
+  } else if (naRua) {
     const b = partida.b, s = partida.sent(0), k = 1 - Math.exp(-3.6 * dt), lim = (v, a) => Math.max(-a, Math.min(a, v)), ax = partida.dono ? partida.sent(partida.dono) * 1.2 : 0, gol = partida.est === 'gol';
     foco.x += (lim(b.x + ax, pe ? 12 : 8.2) - foco.x) * k; foco.z += (b.z - foco.z) * k;
     if (pe) { const deitada = W > H; fov = deitada ? 46 : 60; pos.set(lim(foco.x - s * (deitada ? 8 : 7.6), 15.8), deitada ? 4.1 : 4, foco.z * .55); alvo.set(foco.x + s * 3.4, deitada ? .5 : .2, foco.z * .7); oy = deitada ? 0 : H * .07; } else { fov = Math.max(gol ? 32 : 37, Math.min(66, 2 * Math.atan(.3 / cam.aspect) * 180 / Math.PI)); pos.set(foco.x * .94, 6.1, 13.4 + foco.z * .15); alvo.set(foco.x, .55, -.3 + foco.z * .22); oy = -H * .07; }
     if (tremor > 0) { tremor -= dt; if (!calmo) { alvo.y += Math.sin(tt * 60) * tremor * .12; alvo.x += Math.cos(tt * 47) * tremor * .1; } }
   } else { /* menus: cabe a turma toda no pedaço de tela que sobrou */
-    const r = painel?.getBoundingClientRect(), lado = r && r.height > H * .9 && r.width < W * .8, fx = lado ? 1 - r.width / W : 1, fy = r && !lado ? Math.max(.24, 1 - r.height / H) : 1; ox = lado ? -r.width / 2 : 0; oy = r && !lado ? (1 - fy) * H / 2 : 0; fov = 36; const t = Math.tan(fov * Math.PI / 360), v = fase === 'volei', larg = v ? 12 : 6.6, alt = v ? 4.4 : 2.5, d = Math.max(larg / (2 * t * cam.aspect * fx), alt / (2 * t * fy)); alvo.set(0, v ? 1.3 : .95, 0); pos.set(v ? -d * .28 : Math.sin(tt * .25) * .5, v ? 1.3 + d * .3 : 1.1 + d * .13, d * .98); }
+    const r = painel?.getBoundingClientRect(), lado = r && r.height > H * .9 && r.width < W * .8, fx = lado ? 1 - r.width / W : 1, fy = r && !lado ? Math.max(.24, 1 - r.height / H) : 1; ox = lado ? -r.width / 2 : 0; oy = r && !lado ? (1 - fy) * H / 2 : 0; fov = 36; const t = Math.tan(fov * Math.PI / 360), larg = 6.6, alt = 2.5, d = Math.max(larg / (2 * t * cam.aspect * fx), alt / (2 * t * fy)); alvo.set(meio(), .95, 0); pos.set(meio() + Math.sin(tt * .25) * .5, 1.1 + d * .13, d * .98); }
   if (muda || corte) { cam.position.copy(pos); olho.copy(alvo); corte = false; } else { const k = 1 - Math.exp(-7 * dt); cam.position.lerp(pos, k); olho.lerp(alvo, k); }
   if (Math.abs(cam.fov - fov) > .01) cam.fov += (fov - cam.fov) * (muda ? 1 : Math.min(1, dt * 4)); if (ox || oy) cam.setViewOffset(W, H, ox, oy, W, H); else cam.clearViewOffset(); cam.lookAt(olho); cam.updateProjectionMatrix();
   /* bandeirinha colada na lente some, mas a sombra dela continua no chão */
@@ -210,9 +240,12 @@ function camera(dt, naRua) {
 const nomes = Array.from({ length: 4 }, () => { const b = document.createElement('b'); $('nomes').append(b); return b; });
 let hudA = ''; function letreiros() {
   const pp = $('piu'); if (tPiu > 0 && fase === 'partida') { v3.set(juiz.b.g.position.x, 2.05, juiz.b.g.position.z).project(cam); pp.hidden = Math.abs(v3.x) > .95; pp.style.transform = `translate(${(v3.x + 1) / 2 * innerWidth}px,${(1 - v3.y) / 2 * innerHeight}px) translate(-50%,-100%) rotate(-6deg)`; } else pp.hidden = true;
-  if (fase !== 'partida') return; const P = partida, s = Math.ceil(P.relogio); $('relogio').textContent = `${s / 60 | 0}:${String(s % 60).padStart(2, '0')}`; $('relogio').classList.toggle('pouco', s <= 20); $('tempoN').textContent = P.tempo + 'º tempo';
+  if (fase !== 'partida') return; const P = partida, vo = volei();
+  if (vo) { $('relogio').textContent = P.alvos.length > 1 ? `${P.sets[0]} x ${P.sets[1]}` : 'Até ' + P.alvo; $('relogio').classList.remove('pouco'); $('tempoN').textContent = P.alvos.length > 1 ? `${P.tempo}º set, até ${P.alvo}` : 'Set único'; }
+  else { const s = Math.ceil(P.relogio); $('relogio').textContent = `${s / 60 | 0}:${String(s % 60).padStart(2, '0')}`; $('relogio').classList.toggle('pouco', s <= 20); $('tempoN').textContent = P.tempo + 'º tempo'; }
   P.js.forEach((p, i) => { v3.set(p.x, p.y + 1.66, p.z).project(cam); const n = nomes[i], ok = Math.abs(v3.x) < 1.05 && v3.z < 1; n.hidden = !ok; if (ok) n.style.transform = `translate(${(v3.x + 1) / 2 * innerWidth}px,${(1 - v3.y) / 2 * innerHeight - (p === P.ativo ? 22 : 0)}px) translate(-50%,-100%)`; n.classList.toggle('eu', p === P.ativo); });
-  const a = P.ativo, c = $('carga'), tem = P.dono === a; v3.set(a.x, a.y - .1, a.z).project(cam); c.style.transform = `translate(${(v3.x + 1) / 2 * innerWidth}px,${(1 - v3.y) / 2 * innerHeight + 10}px) translate(-50%,0)`; c.hidden = P.carga < 0 && a.fol > .98; const f = P.carga >= 0; c.className = f ? ctl.rasteiro ? 'forca raso' : P.carga > .84 ? 'forca passou' : 'forca' : a.cansado ? 'cansado' : ''; c.firstElementChild.style.width = (f ? P.carga : a.fol) * 100 + '%';
+  const a = P.ativo, c = $('carga'), tem = P.dono === a; v3.set(a.x, a.y - .1, a.z).project(cam); c.style.transform = `translate(${(v3.x + 1) / 2 * innerWidth}px,${(1 - v3.y) / 2 * innerHeight + 10}px) translate(-50%,0)`; c.hidden = P.carga < 0 && a.fol > .98; const f = P.carga >= 0; c.className = f ? vo ? P.carga > .87 ? 'forca saque passou' : 'forca saque' : ctl.rasteiro ? 'forca raso' : P.carga > .84 ? 'forca passou' : 'forca' : a.cansado ? 'cansado' : ''; c.firstElementChild.style.width = (f ? P.carga : a.fol) * 100 + '%';
+  if (vo) { const saca = P.est === 'saque' && P.sacador === a, nossa = P.est === 'rali' && P.ladoDe === 0, k = P.tq(0), q = 'v' + (saca ? 's' : nossa ? P.resp === a ? k : 'n' : 'd') + P.solo; if (q !== hudA) { hudA = q; document.body.dataset.bola = 'tem'; $('bChute').firstElementChild.textContent = saca ? 'Saque' : nossa ? 'Cortada' : 'Bloqueio'; $('bPasse').firstElementChild.textContent = nossa && k === 1 ? 'Levantar' : nossa && k === 2 ? 'Passar' : 'Manchete'; $('bPasse').classList.toggle('apagado', saca || !nossa); [...$('dribles').children].forEach((b, i) => b.classList.toggle('pode', [nossa && k >= 1, false, !nossa && !saca && P.est === 'rali', saca, false][i])); } return; }
   const ar = !P.dono && P.noAr(), modo = tem ? 'tem' : P.dono?.time === 0 ? 'nossa' : ar ? 'ar' : P.dono ? 'defesa' : 'solta', q = modo + (P.solo ? 's' : '') + (tem && Math.abs(a.z) > 1.1 && Math.abs(a.z) < 3.9 ? 'q' : ''); if (q !== hudA) { hudA = q; document.body.dataset.bola = modo; $('bChute').firstElementChild.textContent = modo === 'defesa' ? 'Bote' : modo === 'ar' ? 'Bicicleta' : 'Chute'; $('bPasse').firstElementChild.textContent = tem || P.solo && modo !== 'nossa' ? 'Passe' : P.solo ? 'Pedir' : 'Trocar'; $('bPasse').classList.toggle('apagado', P.solo && !tem && modo !== 'nossa'); $('dribles').lastElementChild.classList.toggle('pode', q.endsWith('q')); }
 }
 function tamanho() { rend.setPixelRatio(escala); rend.setSize(innerWidth, innerHeight, false); corte = true; } addEventListener('resize', tamanho); tamanho();
@@ -222,6 +255,7 @@ let antes = 0, media = 16, nq = 0; function quadro(t) { if (!window.__parado) re
 const rosto = d => { const h = d.cabelo, x = { coques: `<circle cx="9" cy="9" r="6" fill="${h}"/><circle cx="31" cy="9" r="6" fill="${h}"/>`, tranca: `<path d="M7 20v14M33 20v14" stroke="${h}" stroke-width="6" stroke-linecap="round"/>`, black: `<circle cx="20" cy="16" r="16" fill="${h}"/>` }[d.estilo] || '', topo = d.estilo === 'bone' ? `<path d="M7 18a13 13 0 0 1 26 0h5v3H7z" fill="${d.extra}"/>` : `<path d="M6 20a14 14 0 0 1 28 0c-4-5-8-6-14-6s-10 1-14 6z" fill="${h}"/>`; return `<svg viewBox="0 0 40 40" aria-hidden="true">${x}<circle cx="20" cy="22" r="13" fill="${d.pele}"/>${topo}<circle cx="15" cy="23" r="2" fill="#1d1412"/><circle cx="25" cy="23" r="2" fill="#1d1412"/><path d="M15 28q5 4 10 0" stroke="#7c2f2a" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`; };
 const grupo = (id, itens, atual, faz) => { const pinta = v => { for (const b of $(id).children) b.setAttribute('aria-pressed', b.dataset.id === v); }; $(id).replaceChildren(...itens.map(([k, n, c]) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.id = k; b.textContent = n; if (c) { const i = document.createElement('i'); i.style.background = c; b.prepend(i); } b.onclick = () => { pinta(k); faz(k); }; return b; })); pinta(atual); };
 grupo('niveis', Object.entries(NIVEIS).map(([k, n]) => [k, n.nome]), nivel, k => { nivel = k; guarda.poe('nivel', k); });
+grupo('formatos', Object.entries(FORMATOS).map(([k, f]) => [k, f.nome]), FORMATOS[formato] ? formato : (formato = 'curto'), k => { formato = k; guarda.poe('formato', k); });
 grupo('cores', Object.entries(CORES).map(([k, c]) => [k, c.nome, c.camisa]), cor, k => { cor = k; guarda.poe('cor', k); fila(); });
 const COMANDOS = [['dupla', 'A dupla'], ['solo', 'Só o meu craque']]; const VISOES = [['tras', 'Por trás'], ['lado', 'De lado']]; if (visao !== 'lado') visao = 'tras';
 const pintaComando = () => { $('mudaVisao').textContent = 'Câmera: ' + (porTras() ? 'por trás' : 'de lado'); for (const b of $('visoes').children) b.setAttribute('aria-pressed', b.dataset.id === visao); $('mudaComando').textContent = 'Você controla: ' + (comando === 'solo' ? 'só o seu craque' : 'a dupla'); for (const b of $('comandos').children) b.setAttribute('aria-pressed', b.dataset.id === comando); };
@@ -230,20 +264,25 @@ function trocaVisao(k = porTras() ? 'lado' : 'tras') { visao = k; guarda.poe('ca
 const leFoco = () => { foco.x = partida.b.x; foco.z = partida.b.z; corte = true; };
 grupo('visoes', VISOES, visao, trocaVisao); $('mudaVisao').onclick = $('trocaCam').onclick = e => { trocaVisao(); if (!pausado) e.currentTarget.blur(); };
 /* o que cada botão faz: ação, Xbox, PlayStation, teclado */
-const BOTOES = [
+const BOTOES = { travinha: [
   ['Com a bola', [['Chute: segure para dar força', 'X', '□', 'J ou espaço'], ['Chute rasteiro: segure junto', 'RB', 'R1', 'Q'], ['Passe', 'A', '✕', 'K ou Enter'], ['Pedalada', 'Y', '△', 'U'], ['Elástico', 'B', '○', 'I'], ['Caneta', 'LB', 'L1', 'O'], ['Lençol', 'LT', 'L2', 'P'], ['Tabela na calçada', '↓', '↓', 'L']]],
   ['Bola no alto', [['Bicicleta ou voleio', 'X', '□', 'J ou espaço']]],
   ['Sem a bola', [['Bote', 'X', '□', 'J ou espaço'], ['Trocar de jogador (na dupla)', 'LB ou A', 'L1 ou ✕', 'K ou Enter'], ['Pedir a bola (só o seu craque)', 'A', '✕', 'K ou Enter']]],
   ['Sempre', [['Andar', 'Alavanca', 'Alavanca', 'WASD ou setas'], ['Correr', 'RT', 'R2', 'Shift'], ['Mudar a câmera', 'View', 'Create ou Share', 'V'], ['Pausar e continuar', 'Start', 'Options', 'Esc']]]
-];
-$('tabBotoes').innerHTML = '<thead><tr><th scope="col">Ação</th><th scope="col">Xbox</th><th scope="col">PlayStation</th><th scope="col">Teclado</th></tr></thead>' + BOTOES.map(([t, l]) => `<tbody><tr><th colspan="4" scope="rowgroup">${t}</th></tr>${l.map(([a, x, p, k]) => `<tr><td>${a}</td><td><kbd>${x}</kbd></td><td><kbd>${p}</kbd></td><td>${k}</td></tr>`).join('')}</tbody>`).join('');
+], volei: [
+  ['No saque', [['Sacar: segure e solte na faixa verde', 'X', '□', 'J ou espaço'], ['Trocar para saque viagem', 'LT', 'L2', 'P']]],
+  ['Bola do seu lado', [['Manchete, levantamento ou passar', 'A', '✕', 'K ou Enter'], ['Pular e cortar', 'X', '□', 'J ou espaço'], ['Largada, por cima do bloqueio', 'Y', '△', 'U'], ['Peixinho', 'B', '○', 'I']]],
+  ['Bola do outro lado', [['Bloqueio, perto da rede', 'RB ou X', 'R1 ou □', 'O ou J'], ['Trocar de jogador (na dupla)', 'LB', 'L1', 'L']]],
+  ['Sempre', [['Andar e mirar', 'Alavanca', 'Alavanca', 'WASD ou setas'], ['Mudar a câmera', 'View', 'Create ou Share', 'V'], ['Pausar e continuar', 'Start', 'Options', 'Esc']]]
+] };
+const poeTabela = () => { $('tabBotoes').innerHTML = '<thead><tr><th scope="col">Ação</th><th scope="col">Xbox</th><th scope="col">PlayStation</th><th scope="col">Teclado</th></tr></thead>' + BOTOES[jogo].map(([t, l]) => `<tbody><tr><th colspan="4" scope="rowgroup">${t}</th></tr>${l.map(([a, x, p, k]) => `<tr><td>${a}</td><td><kbd>${x}</kbd></td><td><kbd>${p}</kbd></td><td>${k}</td></tr>`).join('')}</tbody>`).join(''); };
 let deOnde = 'pausa'; function abreBotoes(de) { deOnde = de; mostra('botoes'); $('botoes').scrollTop = 0; $('fechaBotoes').focus({ preventScroll: true }); } function fechaBotoes() { mostra(deOnde); $(deOnde === 'pausa' ? 'verBotoes' : 'menuBotoes').focus(); }
 $('verBotoes').onclick = () => abreBotoes('pausa'); $('menuBotoes').onclick = () => abreBotoes('menu'); $('fechaBotoes').onclick = fechaBotoes;
 $('rostos').replaceChildren(...CRAQUES.map((d, i) => { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = rosto(d); const s = document.createElement('span'); s.textContent = d.nome; b.append(s); b.onclick = () => apresenta(i); return b; }));
-$('jTravinha').onclick = () => { som.liga(); menu(); }; $('jVolei').onclick = abreVolei; $('voleiTravinha').onclick = menu; $('voleiVolta').onclick = inicio;
+$('jTravinha').onclick = () => { som.liga(); menu('travinha'); }; $('jVolei').onclick = () => { som.liga(); menu('volei'); };
 $('jogar').onclick = () => { som.liga(); escolha(0); }; $('voltarInicio').onclick = inicio; $('voltarMenu').onclick = () => etapa ? escolha(0) : menu(); $('vaiJogo').onclick = () => etapa ? comeca() : escolha(1);
 $('pausar').onclick = () => pausa(true); $('voltar').onclick = () => pausa(false); $('reiniciar').onclick = $('deNovo').onclick = comeca; $('sair').onclick = $('fimInicio').onclick = inicio; $('trocar').onclick = () => { partida = null; limpa(); escolha(0); };
-$('segundo').onclick = () => { fase = 'partida'; partida.segundoTempo(); mostra(''); document.activeElement?.blur?.(); fala('Trocou de lado!', 'viu'); };
+$('segundo').onclick = () => { fase = 'partida'; partida.segundoTempo(); mostra(''); document.activeElement?.blur?.(); fala('Trocou de lado!', 'viu'); if (volei()) juiz.vai(1.1); };
 let mudo = guarda.le('mudo', false); const pintaSom = () => { $('som').textContent = mudo ? 'Ligar som' : 'Desligar som'; som.mudo(mudo); }; $('som').onclick = () => { mudo = !mudo; guarda.poe('mudo', mudo); pintaSom(); }; pintaSom();
 
 try { await Promise.race([document.fonts.load('900 50px "Londrina Solid"'), new Promise(r => setTimeout(r, 1500))]); } catch {}
