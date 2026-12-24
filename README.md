@@ -68,6 +68,7 @@ A lista completa também está no jogo, em Pausa > O que cada botão faz.
 | Trocar de jogador | LB | L1 | L |
 
 No menu dá para escolher entre controlar a dupla ou só um jogador, com o parceiro no automático.
+A partida em andamento fica guardada no aparelho: na tela inicial aparece Continuar.
 Para mudar o ângulo da câmera: Pausa > Ajustar câmera (girar, inclinar e distância).
 No celular, os botões aparecem na tela.
 
@@ -81,6 +82,7 @@ No celular, os botões aparecem na tela.
 | `js/jogo.js` | menus, câmera, controles e placar |
 | `js/mapas/rua-da-bola.js` | a rua de dia e a Noite Feliz |
 | `js/mapas/areia.js` | a praia |
+| `js/areal.js` | a areia da praia e as fitas da quadra |
 | `js/enfeites.js` | mar, vento, pegadas, pisca-pisca e luzes |
 | `js/pecas.js`, `js/mundo.js` | peças do cenário e montagem do mapa |
 | `js/juiz.js` | o cachorro juiz |

@@ -6,7 +6,7 @@ export const AREIA = {
     inicio: { alto: '#1f86d8', baixo: '#bfe8f7', sol: '#fff3d2', forca: 3.5, ambiente: 1.5 },
     fim:    { alto: '#2f7fc4', baixo: '#ffdca6', sol: '#ffd59a', forca: 2.9, ambiente: 1.35 }
   },
-  chao: [['praia', 0, 0, 60, 36], ['fitas', 0, 0, 16, 8]],
+  chao: [], /* a areia e as fitas da quadra vêm de areal.js */
   pecas: [
     ['redePraia', 0, 0, 0, {}], ['cadeirao', 0, -5.75, 0, {}],
     ['guardaSol', -10.6, -8.6, 0, { cor: '#e34a3a' }], ['guardaSol', 6.4, -9.4, 0, { cor: '#1f86d8' }], ['guardaSol', 13.6, -8.2, 0, { cor: '#f2b52c' }],

@@ -34,6 +34,9 @@ export class Partida {
   perto(l, a) { return l.reduce((m, q) => !m || dist(q, a) < dist(m, a) ? q : m, null); }
   /* passa o seu comando para outro jogador da dupla */
   foca(p) { if (!this.solo) this.ativo = p; }
+  /* guardar e retomar: placar, relógio e números. A jogada recomeça do meio, com quem estava com a bola */
+  foto() { return { tempo: this.tempo, relogio: this.relogio, gols: this.gols, stats: this.stats, est: this.est, bola: this.est === 'gol' ? 1 - this.quemFez : this.dono ? this.dono.time : 0 }; }
+  retoma(f) { this.tempo = f.tempo; this.relogio = f.relogio; this.gols = f.gols; this.stats = f.stats; if (f.est === 'intervalo') this.segundoTempo(); else this.saida(f.bola); }
   mudaSolo(v) { this.solo = v; if (v) this.ativo = this.js[0]; else if (this.dono?.time === 0) this.ativo = this.dono; this.carga = -1; }
   muda(est, t) { this.est = est; this.t = t; }
 

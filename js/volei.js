@@ -29,7 +29,8 @@ export class Volei {
     this.piso = PISOS[piso]; ({ X, Z } = this.piso); this.oculos = oculos; this.vira = false; this.vento = { x: 0, z: 0 }; this.sopra();
     this.n = NIV[nivel]; this.ev = ev; this.humano = humano; this.solo = solo; this.alvos = FORMATOS[formato][this.piso.areia ? 'areia' : 'sets']; this.tempo = 1; this.gols = [0, 0]; this.sets = [0, 0]; this.parciais = [];
     this.js = times.flatMap((t, time) => t.map((d, i) => ({ d, v: d.volei, time, i, x: 0, z: 0, y: 0, alt: 0, vy: 0, r: 0, vx: 0, vz: 0, fol: 1, cansado: false, stun: 0, caiu: false, mov: null, quer: 0, tQuer: 0, armado: 0, pinta: false, ia: { espera: 0, bloq: false, plano: 0, deixa: false } })));
-    this.stats = [0, 1].map(() => ({ ace: 0, cortada: 0, bloqueio: 0, peixinho: 0, erro: 0 })); this.b = { x: 0, y: 1, z: 0, vx: 0, vy: 0, vz: 0 }; this.vezDe = [1, 1]; this.carga = -1; this.viagem = false; this.maior = 0; this.trocas = 0;
+    this.stats = [0, 1].map(() => ({ ace: 0, cortada: 0, bloqueio: 0, peixinho: 0, erro: 0 })); this.b = { x: 0, y: 1, z: 0, vx: 0, vy: 0, vz: 0 }; this.vezDe = [1, 1]; this.carga = -1; this.viagem = false; this.maior = 0; this.trocas = 0; this.viagem = true; /* estilo do seu saque: começa em viagem e fica no que você escolher */
+    this.auto = { toque: true, rede: true }; /* ajudas: tocar na bola e correr para o ataque sem você apertar nada */
     this.ativo = this.js[0]; this.sacaTime = 0; this.prepara();
   }
   get alvo() { return this.alvos[this.tempo - 1]; }
@@ -42,6 +43,9 @@ export class Volei {
   par(p) { return this.js.find(q => q.time === p.time && q !== p); }
   time(t) { return this.js.filter(q => q.time === t); }
   foca(p) { if (!this.solo) this.ativo = p; }
+  /* guardar e retomar: placar, set, lados, quem saca e fôlego. O ponto em andamento recomeça do saque */
+  foto() { const k = ['tempo', 'gols', 'sets', 'parciais', 'vira', 'sacaTime', 'vezDe', 'stats', 'est', 'viagem', 'maior']; return { ...Object.fromEntries(k.map(n => [n, this[n]])), fol: this.js.map(p => p.fol) }; }
+  retoma(f) { const { fol, est, ...r } = f; Object.assign(this, r); this.js.forEach((p, i) => { p.fol = fol[i] ?? 1; }); if (est === 'intervalo') return this.segundoTempo(); if (est === 'ponto') return this.segue(); this.vezDe[this.sacaTime] ^= 1; this.prepara(); }
   mudaSolo(v) { this.solo = v; if (v) this.ativo = this.js[0]; this.carga = -1; }
   muda(est, t) { this.est = est; this.t = t; }
   mesmo(p) { return this.humano && p === this.ativo; }
@@ -51,7 +55,7 @@ export class Volei {
   prepara() { /* quem saca vai para o fundo; os outros abrem na quadra */
     this.vezDe[this.sacaTime] ^= 1; const s0 = this.sacador = this.time(this.sacaTime)[this.vezDe[this.sacaTime]];
     for (const p of this.js) { const s = this.sent(p), saca = p === s0, parc = p.time === this.sacaTime && !saca; Object.assign(p, { x: -s * (saca ? X + .45 : parc ? 1.6 : 4.7), z: saca ? 1.2 : parc ? -.6 : p.i ? 1.7 : -1.7, alt: 0, vy: 0, vx: 0, vz: 0, r: s * Math.PI / 2, mov: null, stun: 0, caiu: false, quer: 0, armado: 0 }); Object.assign(p.ia, { espera: 0, bloq: false, deixa: false }); p.y = this.chao(p.z); p.chao = p.y; }
-    this.ultimo = null; this.posse = this.sacaTime; this.toques = 0; this.resp = null; this.viagem = true; /* todo saque começa como viagem */ this.carga = -1; this.ralou = 0; if (s0.time === 0) this.foca(s0); else this.foca(this.js[0]); this.naMao(); this.muda('saque', 1.1);
+    this.ultimo = null; this.posse = this.sacaTime; this.toques = 0; this.resp = null;  this.carga = -1; this.ralou = 0; if (s0.time === 0) this.foca(s0); else this.foca(this.js[0]); this.naMao(); this.muda('saque', 1.1);
   }
   naMao() { const p = this.sacador, s = this.sent(p); Object.assign(this.b, { x: p.x + s * .34, y: p.y + .95, z: p.z + s * .12, vx: 0, vy: 0, vz: 0 }); }
   ponto(time, motivo, p) {
@@ -138,8 +142,8 @@ export class Volei {
       else if (p.alt <= 0 ? b.y < 2.05 && b.y > 1.45 && b.vy < 0 && hip(b.x - p.x, b.z - p.z) < .75 : b.y > p.alt + 1.45 && b.y < p.alt + 2 && hip(b.x - p.x, b.z - p.z) < .95) { p.pinta = false; return this.ataca(p); }
       if (b.y > 1.45 || b.vy > 0) return; }
     if (p.alt > .05) return; const d = hip(b.x - p.x, b.z - p.z), k = this.tq(p.time), quis = p.quer > 0 || p.armado > 0, gente = this.mesmo(p); if (b.vy > .5) return;
-    if (!peixe && this.mole() && b.y < 1.82 && b.y > 1.3 && d < .5 && (quis || d < .4) && p === this.resp) return this.apara(p, d, quis);
-    const al = peixe ? 1.3 : quis ? hip(b.vx, b.vy, b.vz) > 10 ? .62 : .8 : gente ? .5 : 0; if (b.y < (peixe ? .85 : .98) && b.y > .12 && d < al && (p === this.resp || quis || peixe)) this.apara(p, peixe ? d * .7 : d, quis || peixe);
+    if (!peixe && this.mole() && b.y < 1.82 && b.y > 1.3 && d < .5 && (quis || (d < .4 && (!gente || this.auto.toque))) && p === this.resp) return this.apara(p, d, quis);
+    const al = peixe ? 1.3 : quis ? hip(b.vx, b.vy, b.vz) > 10 ? .62 : .8 : gente && this.auto.toque ? .5 : 0; if (b.y < (peixe ? .85 : .98) && b.y > .12 && d < al && (p === this.resp || quis || peixe)) this.apara(p, peixe ? d * .7 : d, quis || peixe);
   }
   peixinho(p, dx, dz) { if (p.mov || p.alt > 0 || p.stun > 0 || this.est !== 'rali') return; const m = hip(dx, dz) || 1; p.mov = { tipo: 'peixinho', t: 0, dur: .95, maos: m > 1.7 ? 1 : 2, dx: dx / m, dz: dz / m }; p.r = Math.atan2(dx, dz); this.cansa(p, this.piso.esforco?.peixe || 0); this.ev('mergulha', { p }); }
 
@@ -164,8 +168,8 @@ export class Volei {
   /* ================= VOCÊ ================= */
   troca() { if (this.solo || this.est !== 'rali') return; const m = this.par(this.ativo), u = this.ultimo; this.ativo = m; if (this.ladoDe === 0 && this.resp && !(u.p === m && !u.solto)) this.resp = m; this.ev('trocou'); }
   comanda(p, dt) {
-    const c = this.ctl, s = this.sent(p), m = hip(c.x, c.z), aperta = c.chute && !this.segurou; let dx = c.x, dz = c.z, vel = CORRE * p.v.vel * (m < .6 && m > .1 ? .65 : 1);
-    if (this.est === 'saque') { if (this.sacador !== p) return this.mover(p, dx, dz, vel * .8, dt); if (c.drible === 'modo') { this.viagem = !this.viagem; this.ev('modoSaque', this.viagem); } if (this.t > .5) return this.mover(p, 0, 0, 0, dt, s * Math.PI / 2);
+    const c = this.ctl, s = this.sent(p), m = hip(c.x, c.z); if (c.drible === 'modo') { this.viagem = !this.viagem; this.ev('modoSaque', this.viagem); } const aperta = c.chute && !this.segurou; let dx = c.x, dz = c.z, vel = CORRE * p.v.vel * (m < .6 && m > .1 ? .65 : 1);
+    if (this.est === 'saque') { if (this.sacador !== p) return this.mover(p, dx, dz, vel * .8, dt); if (this.t > .5) return this.mover(p, 0, 0, 0, dt, s * Math.PI / 2);
       if (p.alt > 0) { if (p.vy < .3) { this.saca(p, c.z, this.guarda, true); } return this.mover(p, s, 0, 1.5, dt, s * Math.PI / 2); }
       if (aperta) this.carga = 0; if (this.carga >= 0) { this.carga = Math.min(1, this.carga + dt / 1.15); if (!c.chute) { const f = this.carga; this.carga = -1; if (this.viagem) { this.guarda = f; this.pula(p); p.mov = { tipo: 'prepara', t: 0, dur: .6 }; } else this.saca(p, c.z, f, false); } } return this.mover(p, 0, 0, 0, dt, s * Math.PI / 2); }
     if (c.troca) this.troca(); if (p !== this.ativo) return this.mover(p, 0, 0, 0, dt);
@@ -176,7 +180,8 @@ export class Volei {
     /* segurou o toque e a bola vai cair longe: ele se joga sozinho, no último instante */
     if (c.segura && pode && p.armado <= 0) { p.quer = Math.max(p.quer, .1); const t = this.cai(.5), q = this.em(Math.max(0, t)), D = hip(q.x - p.x, q.z - p.z); if (t > .03 && t < .3 && D > .85 && D < 2.7 && D - .6 > t * CORRE * p.v.vel * this.perna(p)) this.peixinho(p, q.x - p.x, q.z - p.z); }
     /* apertou cedo: ele se ajeita sozinho e a alavanca passa a mirar. Parado, também vai na bola que é dele */
-    if (pode && (p.quer > 0 || p.armado > 0 || (minha && m < .15 && p.ia.espera <= 0))) { const a = this.contato(p), D = hip(a.x - p.x, a.z - p.z); dx = a.x - p.x; dz = a.z - p.z; vel = CORRE * p.v.vel * Math.min(1, .2 + D * 2.4) * 1.03; if (D < .06) vel = 0; }
+    const terceira = this.tq(0) === 2, ajuda = terceira ? this.auto.rede : this.auto.toque;
+    if (pode && (p.quer > 0 || (p.armado > 0 && this.auto.rede) || (minha && ajuda && m < .15 && p.ia.espera <= 0))) { const a = this.contato(p), D = hip(a.x - p.x, a.z - p.z); dx = a.x - p.x; dz = a.z - p.z; vel = CORRE * p.v.vel * Math.min(1, .2 + D * 2.4) * 1.03; if (D < .06) vel = 0; }
     if (p.mov?.tipo === 'bloqueio') { dx = -s * .5 - p.x; vel = 3; } this.mover(p, dx, dz, vel, dt);
   }
 

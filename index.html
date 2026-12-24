@@ -19,6 +19,7 @@
   <button id="pausar" type="button" aria-label="Pausar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14M17 5v14"/></svg></button>
   <div id="nomes" aria-hidden="true"></div><div id="carga" aria-hidden="true" hidden><i></i></div>
   <b id="piu" aria-hidden="true" hidden></b><p id="fala" role="status"></p>
+  <p id="modoSaque" class="soV">Saque: <b>viagem</b></p>
   <ul id="legenda" aria-label="Botões"></ul>
   <div id="dribles" role="group" aria-label="Dribles"></div>
   <button id="bPasse" type="button" tabindex="-1"><span>Passe</span></button><button id="bChute" type="button" tabindex="-1"><span>Chute</span></button>
@@ -26,6 +27,7 @@
 </div>
 
 <section id="inicio" hidden aria-labelledby="tInicio">
+  <button id="continuar" type="button" hidden><b>Continuar</b><span id="continuarQual"></span></button>
   <h1 id="tInicio">Qual vai ser hoje?</h1>
   <button id="jTravinha" type="button"><svg viewBox="0 0 120 120" aria-hidden="true"><path d="M18 96V34h84v62" fill="none" stroke="#fff6e2" stroke-width="9" stroke-linejoin="round"/><path d="M32 38v52M46 38v52M60 38v52M74 38v52M88 38v52M22 50h76M22 64h76M22 78h76" stroke="#fff6e2" stroke-width="1.6" opacity=".7"/><path d="M4 98h112v14H4z" fill="#ffc93c"/><circle cx="62" cy="78" r="20" fill="#fff"/><path d="m62 68 9 7-3 11H56l-3-11z" fill="#2b1b3d"/><path d="M62 58v10M81 72l-10 3M74 95l-6-9M50 95l6-9M43 72l10 3" stroke="#2b1b3d" stroke-width="3"/></svg><b>Travinha</b><span>Futebol de rua, 2 contra 2, gol pequeno. A calçada também joga.</span></button>
   <button id="jVolei" type="button"><svg viewBox="0 0 120 120" aria-hidden="true"><path d="M14 30v82M106 30v82" stroke="#7b5535" stroke-width="8" stroke-linecap="round"/><path d="M14 50h92v28H14z" fill="#fff6e2"/><path d="M26 50v28M38 50v28M50 50v28M62 50v28M74 50v28M86 50v28M98 50v28M14 59h92M14 68h92" stroke="#2b1b3d" stroke-width="1.6"/><circle cx="66" cy="28" r="21" fill="#1f5fd0"/><path d="M66 28q-18-3-19-10M66 28q12-12 6-21M66 28q6 14 19 10" fill="none" stroke="#fff6e2" stroke-width="5"/></svg><b>Vôlei de rua</b><span>2 contra 2 no asfalto. Manchete, levanta e corta por cima da rede.</span></button>
@@ -45,13 +47,14 @@
   <button id="voltarInicio" class="solto" type="button">Outra brincadeira</button>
   <details><summary>Como se joga</summary>
     <ul class="soV">
-      <li><b>Saque:</b> segure para dar força e solte na faixa verde. A direção escolhe o canto. O padrão é o <b>viagem</b>, com salto e força. O outro modo é o <b>copinho</b>, por baixo: alto, lento e seguro.</li>
+      <li><b>Saque:</b> segure para dar força e solte na faixa verde. A direção escolhe o canto. O padrão é o <b>viagem</b>, com salto e força. O outro modo é o <b>copinho</b>, por baixo: alto, lento e seguro. O estilo escolhido fica sempre escrito no canto da tela.</li>
       <li><b>Três toques:</b> a sua dupla recebe, levanta e ataca. Ninguém toca duas vezes seguidas, só depois de um bloqueio.</li>
       <li><b>Aperte cedo, mire depois:</b> quando a bola vier, aperte toque ou atacar. O craque se ajeita sozinho e a direção passa a mirar.</li>
       <li><b>Toque ou manchete:</b> é o mesmo botão. Ele tenta sempre o toque. Se a bola vier forte ou baixa, vai de manchete.</li>
       <li><b>Peixinho:</b> segure o botão de toque. Se a bola for cair longe, ele se joga com uma ou duas mãos.</li>
       <li><b>Cortar e atacar:</b> cortar é bater na bola em vez de levantar. Atacar é bater na bola que o parceiro levantou.</li>
       <li><b>Ataque na pinta:</b> o círculo no chão fica verde na hora certa de apertar. Aí ela sai mais forte e mais certeira.</li>
+      <li><b>Ajudas:</b> em Pausa, Você controla, dá para desligar o toque automático e a corrida sozinha para a rede.</li>
       <li><b>Círculo vermelho:</b> a bola vai para fora. Deixe cair.</li>
       <li><b>Bloqueio:</b> fique perto da rede e aperte atacar quando o outro time bater.</li>
       <li><b>Pontos:</b> set com dois de diferença. No melhor de 3, os sets vão a 15, 15 e 11, com troca de lado.</li>
@@ -88,7 +91,12 @@
   <div class="vai"><button id="voltarMenu" type="button">Voltar</button><button id="vaiJogo" class="forte" type="button">Escolher parceiro</button></div>
 </section>
 
-<section id="pausa" class="cartaz" hidden aria-labelledby="tp"><h2 id="tp">Pausado</h2><button id="voltar" class="forte" type="button">Continuar</button><button id="reiniciar" type="button">Recomeçar</button><button id="verBotoes" type="button">O que cada botão faz</button><button id="abreAjuste" type="button">Ajustar câmera</button><button id="mudaComando" type="button"></button><button id="som" type="button">Desligar som</button><button id="sair" type="button">Outra brincadeira</button></section>
+<section id="pausa" class="cartaz" hidden aria-labelledby="tp"><h2 id="tp">Pausado</h2><button id="voltar" class="forte" type="button">Continuar</button><button id="reiniciar" type="button">Recomeçar</button><button id="verBotoes" type="button">O que cada botão faz</button><button id="abreAjuste" type="button">Ajustar câmera</button><button id="mudaComando" type="button">Você controla</button><button id="som" type="button">Desligar som</button><button id="sair" type="button">Outra brincadeira</button></section>
+<section id="controle" class="cartaz" hidden aria-labelledby="tCont"><h2 id="tCont">Você controla</h2>
+  <p class="rot" id="rQuem">Jogadores</p><div id="cQuem" class="par" role="group" aria-labelledby="rQuem"></div>
+  <p class="rot soV" id="rToque">Toque automático</p><p class="soV dica">Se você não apertar nada, ele toca na bola que chegar perto.</p><div id="cToque" class="par soV" role="group" aria-labelledby="rToque"></div>
+  <p class="rot soV" id="rRede">Correr para a rede</p><p class="soV dica">Na bola levantada, ele corre sozinho para a posição de ataque.</p><div id="cRede" class="par soV" role="group" aria-labelledby="rRede"></div>
+  <button id="fechaControle" class="forte" type="button">Voltar</button></section>
 <section id="ajuste" hidden aria-labelledby="tAjuste">
   <h2 id="tAjuste">Ajustar câmera</h2><div id="ajusteVisao" role="group" aria-label="Câmera"></div>
   <label for="eixoGiro"><span><b>Girar</b><output id="vGiro" for="eixoGiro"></output></span><input id="eixoGiro" type="range" min="-45" max="45" step="1"><span class="pontas"><i>esquerda</i><i>direita</i></span></label>
