@@ -1,6 +1,7 @@
 /* ENFEITES: o que se mexe ou brilha em cada mapa. Praia: mar, espuma, birutinha do vento e pegadas.
    Noite Feliz: lâmpadas piscando devagar, janelas acesas, poste e árvore. Rua de dia não tem nada aqui. */
 import * as THREE from 'three';
+import { flocos } from './neve.js';
 const brilho = (() => { let t; return () => { if (t) return t; const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(255,255,255,.95)'); r.addColorStop(.25, 'rgba(255,255,255,.35)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); return t = new THREE.CanvasTexture(c); }; })();
 
 function natal(g, mapa) {
@@ -21,7 +22,8 @@ function natal(g, mapa) {
   const halo = (x, y, z, s, c, o) => { const h = new THREE.Sprite(new THREE.SpriteMaterial({ map: brilho(), color: c, transparent: true, opacity: o, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })); h.position.set(x, y, z); h.scale.setScalar(s); g.add(h); return h; }; halo(0, 5.18, -4.75, 3.4, '#ffd48a', .6); halo(ax, 3.7, az + .2, 1.9, '#ffe9a0', .6);
   /* luz de verdade: poste no meio, uma em cada ponta e a árvore. Sem sombra, para o celular aguentar */
   for (const [x, y, z, i, c, d] of [[0, 4.9, -3.4, 46, '#ffce86', 19], [-9.5, 4.4, 0, 26, '#ffd9a0', 16], [9.5, 4.4, 0, 26, '#ffd9a0', 16], [ax, 2.4, az + 2, 12, '#ffd98a', 9]]) { const l = new THREE.PointLight(c, i, d, 1.6); l.position.set(x, y, z); g.add(l); }
-  return t => { grupos.forEach((q, i) => { const k = .72 + .28 * Math.sin(t * 1.5 + i * Math.PI); q.mt.color.setScalar(k); q.pm.opacity = .22 + .42 * k; }); es.rotation.y = Math.sin(t * .7) * .35; };
+  const neva = mapa.neve ? flocos(g) : () => {};
+  return t => { neva(t); grupos.forEach((q, i) => { const k = .72 + .28 * Math.sin(t * 1.5 + i * Math.PI); q.mt.color.setScalar(k); q.pm.opacity = .22 + .42 * k; }); es.rotation.y = Math.sin(t * .7) * .35; };
 }
 
 function praia(g, dados) {

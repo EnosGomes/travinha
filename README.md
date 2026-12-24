@@ -11,7 +11,7 @@ Dois jogos de rua em 3D, em português, que rodam no navegador, sempre 2 contra 
 |---|---|---|
 | Rua 27 | travinha e vôlei | asfalto, giz e calçada, no fim da tarde |
 | Areia | vôlei | quadra de 16 x 8, sets de 21, troca de lado a cada 7 pontos, vento, cansaço, regata e óculos de sol opcional |
-| Noite Feliz | travinha e vôlei | a mesma rua na noite de Natal, com pisca-pisca |
+| Noite Feliz | travinha e vôlei | a mesma rua na noite de Natal, com neve e pisca-pisca |
 
 ## Rodar no computador
 
@@ -82,6 +82,7 @@ No celular, os botões aparecem na tela.
 | `js/jogo.js` | menus, câmera, controles e placar |
 | `js/mapas/rua-da-bola.js` | a rua de dia e a Noite Feliz |
 | `js/mapas/areia.js` | a praia |
+| `js/neve.js` | flocos e neve assentada da Noite Feliz |
 | `js/areal.js` | a areia da praia e as fitas da quadra |
 | `js/enfeites.js` | mar, vento, pegadas, pisca-pisca e luzes |
 | `js/pecas.js`, `js/mundo.js` | peças do cenário e montagem do mapa |

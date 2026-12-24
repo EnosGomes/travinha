@@ -28,7 +28,7 @@ export const TRAVINHA = { ...base, id: 'travinha', chao: chao(['campo', 0, 0, 25
 export const VOLEI = { ...base, id: 'volei', chao: chao(['quadra', 0, 0, 15, 7]), pecas: [...casas.map(p => p[0] === 'bandeirinhas' ? [p[0], p[1] < 0 ? -11.5 : 11.5, ...p.slice(2)] : p), ['redeVolei', 0, 0, 0, {}]] };
 
 /* NOITE FELIZ: a mesma rua na noite de Natal. Sai a bandeirinha, entra o fio de luz; as lâmpadas que piscam moram em enfeites.js */
-const noite = m => ({ ...m, id: m.id + '-noite', natal: true, sol: [-14, 30, 20],
+const noite = m => ({ ...m, id: m.id + '-noite', natal: true, neve: true, /* neve: false tira a neve */ sol: [-14, 30, 20],
   ceu: { inicio: { alto: '#0b1240', baixo: '#3a3f86', sol: '#b9c8ff', forca: 1.15, ambiente: 1.15 }, fim: { alto: '#080d30', baixo: '#2c3070', sol: '#aebfff', forca: 1.05, ambiente: 1.05 } },
   pecas: [...m.pecas.filter(p => !['bandeirinhas', 'monteAreia'].includes(p[0])), ['arvoreNatal', 2.9, -9.2, 0, {}], ['presentes', 4.3, -8.3, 0, {}], ['guirlanda', -11.76, -6.62, 0, {}], ['guirlanda', 7.24, -6.62, 0, {}]] });
 export const TRAVINHA_NOITE = noite(TRAVINHA), VOLEI_NOITE = noite(VOLEI);

@@ -22,7 +22,7 @@ const NOMEV = { ace: 'Aces', cortada: 'Pontos de cortada', bloqueio: 'Pontos de 
 const MAPAS = {
   rua: { nome: 'Rua 27', travinha: TRAVINHA, volei: VOLEI, texto: { travinha: 'Asfalto, giz e calçada alta para tabelar. Fim de tarde.', volei: 'Rede armada no asfalto, no fim de tarde.' } },
   areia: { nome: 'Areia', volei: AREIA, texto: { volei: 'Regata, pé descalço e sol forte. A areia pesa e cansa, o vento entorta a bola e o bloqueio conta como toque. Sets de 21.' } },
-  noite: { nome: 'Noite Feliz', travinha: TRAVINHA_NOITE, volei: VOLEI_NOITE, texto: { travinha: 'A mesma rua na noite de Natal, com pisca-pisca nas casas e árvore acesa.', volei: 'A rede na rua iluminada, com pisca-pisca nas casas e árvore acesa.' } }
+  noite: { nome: 'Noite Feliz', travinha: TRAVINHA_NOITE, volei: VOLEI_NOITE, texto: { travinha: 'A mesma rua na noite de Natal, com neve caindo, pisca-pisca nas casas e árvore acesa.', volei: 'A rede na rua iluminada, com neve caindo, pisca-pisca nas casas e árvore acesa.' } }
 };
 let jogo = 'travinha'; const volei = () => jogo === 'volei', chips = () => volei() ? GESTOS : DRIBLES;
 const NOME = { pedalada: 'Pedalada', elastico: 'Elástico', caneta: 'Caneta', lencol: 'Lençol', tabela: 'Tabela na calçada', bicicleta: 'Bicicleta' };

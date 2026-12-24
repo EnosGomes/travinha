@@ -2,6 +2,7 @@
    posso pisar aqui? dá para ver dali até ali? qual o caminho até lá? */
 import * as THREE from 'three';
 import { areal } from './areal.js';
+import { assenta } from './neve.js';
 import { Molde, PECAS, pintarChao, semear, sorte } from './pecas.js';
 
 /* como chamar cada peça na tela final: "atrás d" + "o fusca" */
@@ -10,13 +11,13 @@ const CEL = .5, RAIO = .34;
 export class Mundo {
   constructor(mapa, cena) {
     semear(1234); this.mapa = mapa; [this.W, this.D] = mapa.tamanho; this.blocos = []; this.portas = []; this.copas = []; this.pontos = []; this.grupo = new THREE.Group(); cena.add(this.grupo);
-    this.mat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, shadowSide: THREE.FrontSide });
+    this.mat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, shadowSide: THREE.FrontSide }); const neve = mt => mapa.neve ? assenta(mt) : mt; neve(this.mat);
     const geral = new Molde(), p = mapa.pique; this.pique = { x: p.x, z: p.z };
     this.por(geral, [p.tipo, p.x, p.z, 0, {}], -1); mapa.pecas.forEach((q, i) => this.por(geral, q, i));
     for (const c of mapa.chao) if (c[0] === 'agua') this.blocos.push(bl(c[1], c[2], c[3] * .82, c[4] * .82, 0, .1, false, true, { topo: Infinity }));
     this.borda(geral); this.grupo.add(geral.malha(this.mat));
-    if (mapa.areia) this.grupo.add(areal()); else { const ch = new THREE.Mesh(new THREE.PlaneGeometry(this.W, this.D), new THREE.MeshLambertMaterial({ map: pintarChao(mapa) })); ch.rotation.x = -Math.PI / 2; ch.receiveShadow = true; this.grupo.add(ch); }
-    const lg = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), new THREE.MeshLambertMaterial({ color: mapa.corChao })); lg.rotation.x = -Math.PI / 2; lg.position.y = -.05; this.grupo.add(lg);
+    if (mapa.areia) this.grupo.add(areal()); else { const ch = new THREE.Mesh(new THREE.PlaneGeometry(this.W, this.D), neve(new THREE.MeshLambertMaterial({ map: pintarChao(mapa) }))); ch.rotation.x = -Math.PI / 2; ch.receiveShadow = true; this.grupo.add(ch); }
+    const lg = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), neve(new THREE.MeshLambertMaterial({ color: mapa.corChao }))); lg.rotation.x = -Math.PI / 2; lg.position.y = -.05; this.grupo.add(lg);
     if (!mapa.leve) { this.malhaCaminho(); this.filtrar(); } /* mapa de bola não precisa de esconderijo nem de caminho */
   }
   por(geral, [nome, x, z, giro = 0, op = {}], id) {
