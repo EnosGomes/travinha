@@ -16,7 +16,7 @@ export class Mundo {
     this.borda(geral); this.grupo.add(geral.malha(this.mat));
     const ch = new THREE.Mesh(new THREE.PlaneGeometry(this.W, this.D), new THREE.MeshLambertMaterial({ map: pintarChao(mapa) })); ch.rotation.x = -Math.PI / 2; ch.receiveShadow = true; this.grupo.add(ch);
     const lg = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), new THREE.MeshLambertMaterial({ color: mapa.corChao })); lg.rotation.x = -Math.PI / 2; lg.position.y = -.05; this.grupo.add(lg);
-    this.malhaCaminho(); this.filtrar();
+    if (!mapa.leve) { this.malhaCaminho(); this.filtrar(); } /* mapa de bola não precisa de esconderijo nem de caminho */
   }
   por(geral, [nome, x, z, giro = 0, op = {}], id) {
     const rot = giro * Math.PI / 180, co = Math.cos(rot), si = Math.sin(rot), solto = new Molde(); let solta = false, copa = null; const M = new THREE.Matrix4().makeRotationY(rot).setPosition(x, 0, z);
@@ -34,6 +34,7 @@ export class Mundo {
     this.pontos.push(...novos);
   }
   borda(m) {
+    if (this.mapa.fundo === 'praia') { /* sem muro: morros verdes no horizonte e a restinga dos lados */ for (const [x, z, a, h, c] of [[-120, -150, 46, 40, '#5f9a78'], [-70, -175, 34, 24, '#77ab8c'], [95, -165, 40, 34, '#6aa283'], [140, -120, 44, 26, '#5f9a78'], [-190, -60, 50, 30, '#6aa283'], [190, -40, 46, 34, '#77ab8c']]) m.bola(c, x, -4, z, a, h, a * .7, 2); /* restinga: verde baixinho fechando a areia dos dois lados */ for (let i = 0; i < 46; i++) { const l = i % 2 ? 1 : -1, x = l * (38 + sorte() * 26), z = -7 + sorte() * 46, a = 2 + sorte() * 2.6; m.bola(['#6f9f55', '#5b8c48', '#86b065'][i % 3], x, .2, z, a, a * .55, a); } return; }
     const { W, D } = this, mato = this.mapa.fundo === 'mato';
     const fila = (x, z, w, r) => { m.m.makeRotationY(r).setPosition(x, 0, z); if (mato) { for (let i = 0; i <= w; i += 2) m.cil('#8c6239', i - w / 2, .6, 0, .09, 1.2, .08, 0, 0, 5); for (const y of [.4, .75, 1.05]) m.caixa('#a87a4b', 0, y, 0, w, .07, .05); } else { m.caixa('#d9b792', 0, 1.1, 0, w, 2.2, .3); m.caixa('#9c6f52', 0, 2.24, 0, w, .12, .45); } };
     fila(0, D / 2, W, 0); fila(0, -D / 2, W, 0); fila(W / 2, 0, D, Math.PI / 2); fila(-W / 2, 0, D, Math.PI / 2); m.m.identity();

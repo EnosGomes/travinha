@@ -4,6 +4,10 @@
    dribles: chance a mais em cada um. gosta: o que a máquina tenta quando joga com ele. */
 import * as THREE from 'three';
 import { Boneco } from './boneco.js';
+const ESF = new THREE.IcosahedronGeometry(1, 2), CX = new THREE.BoxGeometry(1, 1, 1), TORO = new THREE.TorusGeometry(1, .17, 6, 16);
+const cola = (pai, geo, cor, x, y, z, sx, sy, sz, brilho = false) => { const m = new THREE.Mesh(geo, brilho ? new THREE.MeshPhongMaterial({ color: cor, specular: '#9fd0ff', shininess: 90 }) : new THREE.MeshLambertMaterial({ color: cor })); m.position.set(x, y, z); m.scale.set(sx, sy, sz); m.castShadow = true; pai.add(m); return m; };
+/* gorro de Natal, para a torcida e para o juiz */
+export const gorro = (cab, x = 0) => { const g = new THREE.Group(); g.position.set(x, .4, -.03); g.rotation.z = -.12; cab.add(g); const a = cola(g, TORO, '#fffaf0', 0, .02, 0, .225, .225, .3); a.rotation.x = Math.PI / 2; for (let i = 0; i < 4; i++) cola(g, ESF, '#d2322b', i * i * .022, .07 + i * .085, 0, .215 - i * .05, .1, .205 - i * .048); cola(g, ESF, '#fffaf0', .25, .36, 0, .065, .065, .065); return g; };
 export const CRAQUES = [
   { nome: 'Tuca', pele: '#b97a50', cabelo: '#4a2c1c', estilo: 'cuia', num: 8, dom: 'Joga em todo canto', texto: 'Sobe mais que todo mundo: bicicleta e voleio saem no alvo. Aguenta o tranco no corpo.',
     vel: 1.02, chute: 1.03, mira: 1.02, alto: 1, corpo: .8, folego: 1.2, dribles: { lencol: .12, caneta: .04 }, gosta: { lencol: 3, pedalada: 2, caneta: 2, tabela: 2 },
@@ -31,8 +35,11 @@ const suave = t => t * t * (3 - 2 * t), faixa = (t, a, b) => suave(Math.max(0, M
 
 /* um boneco com camisa de time e golpes de bola por cima da corrida */
 export class Craque extends Boneco {
-  constructor(d, cor) {
-    super({ ...d, camisa: cor.camisa, short: cor.short, faixa: cor.faixa });
+  /* roupa: praia = regata, pé descalço; oculos = óculos de sol */
+  constructor(d, cor, roupa = {}) {
+    super({ ...d, camisa: cor.camisa, short: cor.short, faixa: roupa.praia ? '' : cor.faixa, manga: roupa.praia ? d.pele : '' });
+    if (roupa.praia) { for (const p of this.pe) p.j.children[2].visible = false; for (const s of [-1, 1]) { /* ombro de fora e alça da regata */ cola(this.q, ESF, d.pele, s * .155, .375, 0, .075, .085, .105); cola(this.q, ESF, cor.camisa, s * .088, .4, 0, .034, .075, .118); cola(this.q, CX, cor.faixa, s * .178, .13, 0, .02, .24, .06); } cola(this.q, ESF, d.pele, 0, .405, .075, .068, .055, .07); }
+    if (roupa.oculos) { for (const s of [-1, 1]) { cola(this.cab, ESF, '#17141d', s * .092, .238, .226, .082, .064, .036, true); cola(this.cab, CX, '#17141d', s * .2, .25, .1, .014, .022, .22); } cola(this.cab, CX, '#17141d', 0, .255, .25, .06, .018, .02); }
     const n = new THREE.Mesh(new THREE.PlaneGeometry(.25, .25), new THREE.MeshBasicMaterial({ map: numero(d.num), transparent: true })); n.position.set(0, .27, -.172); n.rotation.y = Math.PI; this.q.add(n); this.numero = n;
   }
   fora() { this.numero.material.map.dispose(); this.numero.material.dispose(); this.numero.geometry.dispose(); this.g.removeFromParent(); }

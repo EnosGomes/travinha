@@ -3,7 +3,15 @@
 Dois jogos de rua em 3D, em português, que rodam no navegador, sempre 2 contra 2:
 
 - **Travinha:** futebol com gol pequeno, calçada que devolve a bola e dois tempos de 5 minutos.
-- **Vôlei de rua:** saque, manchete, levantamento, cortada, largada, bloqueio e peixinho, em 1 set de 15 ou melhor de 3.
+- **Vôlei de rua:** saque, manchete, levantamento, cortada, largada, bloqueio e peixinho, em 1 set ou melhor de 3.
+
+## Mapas
+
+| Mapa | Onde vale | O que muda |
+|---|---|---|
+| Rua 27 | travinha e vôlei | asfalto, giz e calçada, no fim da tarde |
+| Areia | vôlei | quadra de 16 x 8, sets de 21, troca de lado a cada 7 pontos, vento, cansaço, regata e óculos de sol opcional |
+| Noite Feliz | travinha e vôlei | a mesma rua na noite de Natal, com pisca-pisca |
 
 ## Rodar no computador
 
@@ -71,7 +79,9 @@ No celular, os botões aparecem na tela.
 | `js/volei.js` | vôlei: regras, física, toques, dificuldade e tamanho dos sets |
 | `js/craques.js` | personagens, cores dos times e animações |
 | `js/jogo.js` | menus, câmera, controles e placar |
-| `js/mapas/rua-da-bola.js` | a rua da travinha e a do vôlei |
+| `js/mapas/rua-da-bola.js` | a rua de dia e a Noite Feliz |
+| `js/mapas/areia.js` | a praia |
+| `js/enfeites.js` | mar, vento, pegadas, pisca-pisca e luzes |
 | `js/pecas.js`, `js/mundo.js` | peças do cenário e montagem do mapa |
 | `js/juiz.js` | o cachorro juiz |
 | `js/boneco.js`, `js/som.js` | boneco base e sons |

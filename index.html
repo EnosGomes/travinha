@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Bola na Rua</title>
-<meta name="claude:search" content="Dois jogos de rua em 3D, em português, no mapa da Rua 27, 2 contra 2, com um cachorro de juiz e seis craques. Travinha: futebol com gol pequeno, calçada para tabelar, pedalada, elástico, caneta, lençol e bicicleta. Vôlei de rua: saque, manchete, levantamento, cortada, largada, bloqueio e peixinho. Dá para controlar a dupla ou um jogador, com câmera por trás ou de lado. Também chamado de golzinho, futebol de rua ou vôlei de duplas.">
+<meta name="claude:search" content="Dois jogos de rua em 3D, em português, no mapa da Rua 27, 2 contra 2, com um cachorro de juiz e seis craques. Travinha: futebol com gol pequeno, calçada para tabelar, pedalada, elástico, caneta, lençol e bicicleta. Vôlei de rua: saque, manchete, levantamento, cortada, largada, bloqueio e peixinho. Mapas: rua de dia, praia com areia e mar, e noite de Natal com pisca-pisca. Dá para controlar a dupla ou um jogador, com câmera por trás ou de lado. Também chamado de golzinho, futebol de rua ou vôlei de duplas.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="css/estilo.css"><link rel="stylesheet" href="css/bola.css">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js"}}</script>
@@ -13,6 +13,7 @@
 <p id="carregando">Riscando a rua de giz...</p>
 
 <div id="jogando" hidden>
+  <div id="claro" aria-hidden="true"></div>
   <div id="placarBox"><div id="time0"><span id="nomeTime0"></span><b id="gols0">0</b></div><div id="meio"><span id="relogio">5:00</span><span id="tempoN">1º tempo</span></div><div id="time1"><span id="nomeTime1"></span><b id="gols1">0</b></div></div>
   <button id="trocaCam" type="button" aria-label="Mudar a câmera"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h11v9H3zM14 11l7-3v9l-7-3"/></svg></button>
   <button id="pausar" type="button" aria-label="Pausar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14M17 5v14"/></svg></button>
@@ -37,7 +38,7 @@
   <p class="rot" id="rotVisao">Câmera</p><div id="visoes" role="group" aria-labelledby="rotVisao"></div>
   <p class="rot soV" id="rotFormato">Partida</p><div id="formatos" class="soV" role="group" aria-labelledby="rotFormato"></div>
   <p class="rot" id="rotNivel">Dificuldade</p><div id="niveis" role="group" aria-labelledby="rotNivel"></div>
-  <button id="jogar" class="forte" type="button">Escolher craque</button>
+  <button id="jogar" class="forte" type="button">Escolher mapa</button>
   <button id="menuBotoes" class="solto" type="button">O que cada botão faz</button>
   <button id="voltarInicio" class="solto" type="button">Outra brincadeira</button>
   <details><summary>Como se joga</summary>
@@ -50,6 +51,9 @@
       <li><b>Largada:</b> bola curtinha por cima do bloqueio. <b>Peixinho:</b> para salvar bola longe.</li>
       <li><b>Bloqueio:</b> fique perto da rede e pule quando o outro time cortar.</li>
       <li><b>Pontos:</b> set com dois de diferença. No melhor de 3, os sets vão a 15, 15 e 11, com troca de lado.</li>
+      <li><b>Na areia:</b> a quadra é maior, com 8 metros de cada lado. Os sets vão a 21 (15 no decisivo) e os times trocam de lado a cada 7 pontos. O bloqueio gasta um dos três toques.</li>
+      <li><b>Fôlego na areia:</b> correr, saltar e mergulhar cansam. Com a barrinha vermelha, o craque corre e salta menos. Entre os pontos ele respira.</li>
+      <li><b>Sol e vento:</b> sem óculos, o sol atrapalha na bola alta. A biruta em cima da rede mostra o vento, e o círculo no chão já conta com ele.</li>
     </ul>
     <ul class="soT">
       <li><b>Chute:</b> segure para dar força. Se passar da marca vermelha, a bola sobe. A direção escolhe o canto.</li>
@@ -67,6 +71,13 @@
   </details>
 </section>
 
+<section id="mapa" hidden aria-labelledby="nomeMapa">
+  <div class="ficha"><p id="passoMapa">Onde vai ser o jogo?</p><h2 id="nomeMapa" aria-live="polite"></h2><p id="textoMapa"></p></div>
+  <div class="lugar"><div id="listaMapas" role="group" aria-label="Mapa"></div>
+  <div id="oculos" hidden><span id="rotOculos">Óculos de sol</span><div id="oculosOp" role="group" aria-labelledby="rotOculos"><button type="button" data-id="sim">Com</button><button type="button" data-id="nao">Sem</button></div></div></div>
+  <div class="vai"><button id="voltaMenu" type="button">Voltar</button><button id="vaiCraque" class="forte" type="button">Escolher craque</button></div>
+</section>
+
 <section id="escolha" hidden aria-labelledby="nomeQuem">
   <div class="ficha"><p id="passoQuem"></p><h2 id="nomeQuem" aria-live="polite"></h2><p id="domQuem"></p></div>
   <div id="rostos" role="group" aria-label="Craque"></div>
@@ -76,7 +87,7 @@
 <section id="pausa" class="cartaz" hidden aria-labelledby="tp"><h2 id="tp">Pausado</h2><button id="voltar" class="forte" type="button">Continuar</button><button id="verBotoes" type="button">O que cada botão faz</button><button id="mudaVisao" type="button"></button><button id="mudaComando" type="button"></button><button id="reiniciar" type="button">Recomeçar</button><button id="som" type="button">Desligar som</button><button id="sair" type="button">Outra brincadeira</button></section>
 <section id="botoes" class="cartaz" hidden aria-labelledby="tBot"><h2 id="tBot">O que cada botão faz</h2><table id="tabBotoes"></table><p class="cel">No celular, os botões da tela mudam de nome conforme o lance.</p><button id="fechaBotoes" class="forte" type="button">Voltar</button></section>
 <section id="intervalo" class="cartaz" hidden aria-labelledby="tInt"><h2 id="tInt">Intervalo</h2><div id="intPlacar" class="placarao"></div><ul id="intLista" class="lances"></ul><button id="segundo" class="forte" type="button">Segundo tempo</button></section>
-<section id="fim" class="cartaz" hidden aria-labelledby="fimTitulo"><h2 id="fimTitulo"></h2><p id="fimTexto"></p><div id="fimPlacar" class="placarao"></div><ul id="fimLista" class="lances"></ul><p id="recorde"></p><button id="deNovo" class="forte" type="button">Revanche</button><button id="trocar" type="button">Trocar de craque</button><button id="fimInicio" type="button">Outra brincadeira</button></section>
+<section id="fim" class="cartaz" hidden aria-labelledby="fimTitulo"><h2 id="fimTitulo"></h2><p id="fimTexto"></p><div id="fimPlacar" class="placarao"></div><ul id="fimLista" class="lances"></ul><p id="recorde"></p><button id="deNovo" class="forte" type="button">Revanche</button><button id="trocar" type="button">Trocar mapa ou craque</button><button id="fimInicio" type="button">Outra brincadeira</button></section>
 <noscript><p>Ative o JavaScript do navegador para jogar.</p></noscript>
 <script type="module">
 import('./js/jogo.js').catch(e => { console.error(e); const c = document.getElementById('carregando'); if (c) c.textContent = 'O 3D não abriu neste aparelho. Atualize o navegador ou tente em outro.'; });

@@ -26,6 +26,9 @@ export const som = {
   quica(f, pan = 0) { this.nota(170, 90, .08, Math.min(.35, f * .05), 'sine', pan); },
   quina(pan = 0) { this.nota(330, 150, .09, .4, 'triangle', pan); this.chiado(1800, .05, .4, pan); },
   trave(pan = 0) { this.nota(880, 820, .5, .3, 'triangle', pan); this.nota(1330, 1290, .35, .14, 'sine', pan); this.chiado(1200, .06, .5, pan); },
+  /* caixinha de música: o comecinho de Noite Feliz (melodia de 1818) */
+  noiteFeliz() { const q = .36; for (const [f, em, d] of [[392, 0, 1.5], [440, 1.5, .5], [392, 2, 1], [330, 3, 2.6], [392, 6, 1.5], [440, 7.5, .5], [392, 8, 1], [330, 9, 2.6]]) { this.nota(f * 2, f * 2, d * q + .5, .075, 'sine', 0, em * q); this.nota(f * 4, f * 4, d * q + .2, .022, 'sine', .2, em * q); } },
+  sinos() { [1047, 1319, 1568, 2093].forEach((f, i) => { this.nota(f, f, .7, .06, 'sine', i * .3 - .45, .25 + i * .11); this.nota(f * 2.76, f * 2.76, .3, .014, 'sine', 0, .25 + i * .11); }); },
   apito(n = 1) { for (let i = 0; i < n; i++) { const e = i * .28, d = i === n - 1 ? .5 : .18; this.nota(2350, 2300, d, .1, 'square', 0, e); this.nota(2480, 2420, d, .08, 'square', 0, e); } },
   torcida(f = 1) { for (let i = 0; i < 7; i++) { this.chiado(600 + Math.random() * 900, .5 + Math.random() * .7, .16 * f, Math.random() * 1.4 - .7, i * .09); this.nota(330 + Math.random() * 260, 420 + Math.random() * 200, .5, .035 * f, 'sawtooth', Math.random() * 1.4 - .7, i * .07); } },
   eita() { for (let i = 0; i < 4; i++) this.nota(300 + i * 45, 520 + i * 40, .32, .06, 'sawtooth', i * .4 - .6, i * .03); },

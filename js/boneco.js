@@ -33,7 +33,7 @@ export class Boneco {
     else if (d.estilo === 'black') { parte(c, ESF, b, 0, .36, -.08, .34, .29, .29); }
     else if (d.estilo === 'cuia') { touca(1.03); parte(c, ESF, b, 0, .36, .1, .22, .09, .15); }
     else { touca(); parte(c, ESF, b, .06, .43, .1, .15, .08, .13); }
-    this.br = [-1, 1].map(s => { const p = pivo(q, s * .2, .38, 0); parte(p, CAP, d.camisa, s * .02, -.05, 0, .065, .05, .065); parte(p, CAP, d.pele, s * .03, -.19, 0, .046, .14, .046); parte(p, ESF, d.pele, s * .03, -.33, 0, .055, .055, .055); return p; });
+    this.br = [-1, 1].map(s => { const p = pivo(q, s * .2, .38, 0); parte(p, CAP, d.manga || d.camisa, s * .02, -.05, 0, .065, .05, .065); parte(p, CAP, d.pele, s * .03, -.19, 0, .046, .14, .046); parte(p, ESF, d.pele, s * .03, -.33, 0, .055, .055, .055); return p; });
     this.pe = [-1, 1].map(s => { const p = pivo(q, s * .095, 0, 0); parte(p, CAP, d.short, 0, -.08, 0, .082, .07, .085); const j = pivo(p, 0, -.22, 0); parte(j, CAP, d.pele, 0, -.12, 0, .052, .12, .052); parte(j, ESF, d.pele, 0, -.3, .035, .062, .045, .1); parte(j, CIL, '#2f6fae', 0, -.33, .035, .07, .025, .11); p.j = j; return p; });
     this.t = Math.random() * 9; this.pose = 'pe'; this.v = 0;
   }
