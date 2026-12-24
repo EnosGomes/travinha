@@ -219,11 +219,13 @@ function cuidaJuiz(dt, naRua) {
   if (tPiu > 0) tPiu -= dt;
 }
 function camera(dt, naRua) {
+  let perto = .1; /* corta o que ficar entre a câmera e a rua quando ela recua muito */
   const W = innerWidth, H = innerHeight, pe = porTras(); cam.aspect = W / H; let fov = 40, ox = 0, oy = 0; const muda = faseCam !== (naRua ? 'rua' + pe : fase); faseCam = naRua ? 'rua' + pe : fase;
   if (naRua && volei()) { /* a quadra é pequena: a câmera quase não sai do lugar */
     const b = partida.b, s = partida.sent(0), k = 1 - Math.exp(-2.6 * dt), deitada = W > H; foco.x += (Math.max(-7, Math.min(7, b.x)) - foco.x) * k; foco.z += (b.z - foco.z) * k;
-    if (pe) { fov = deitada ? 46 : 66; pos.set(-s * (deitada ? 13.6 : 14.8), deitada ? 5.4 : 6.4, foco.z * .22); alvo.set(s * (deitada ? 1.2 : .8), deitada ? .95 : .7, foco.z * .2); oy = deitada ? 0 : H * .1; }
-    else { fov = Math.max(38, Math.min(76, 2 * Math.atan(.6 / cam.aspect) * 180 / Math.PI)); pos.set(foco.x * .28, 5.6, 14.2); alvo.set(foco.x * .3, 1.15, -.3); }
+    if (pe) { fov = deitada ? 46 : 66; pos.set(-s * (deitada ? 13.6 : 14.8), deitada ? 5.4 : 6.4, foco.z * .22); alvo.set(s * (deitada ? 1.2 : .8), deitada ? .95 : .7, foco.z * .2); oy = deitada ? 0 : H * .14; }
+    else { /* de lado: a distância sai da largura da tela, para as duas linhas de fundo e quem saca sempre caberem */
+      const estreita = Math.max(0, Math.min(1, (1.5 - cam.aspect) / .9)); fov = lerp(38, 54, estreita); const d = 8.7 / (Math.tan(fov * Math.PI / 360) * cam.aspect), alto = lerp(.36, .62, estreita); pos.set(0, 1 + d * alto, 3.5 + d * Math.sqrt(1 - alto * alto)); alvo.set(0, lerp(1.15, .6, estreita), 0); oy = H * .1 * estreita; perto = Math.max(.1, d - 11); }
     if (tremor > 0) { tremor -= dt; if (!calmo) alvo.y += Math.sin(tt * 60) * tremor * .1; }
   } else if (naRua) {
     const b = partida.b, s = partida.sent(0), k = 1 - Math.exp(-3.6 * dt), lim = (v, a) => Math.max(-a, Math.min(a, v)), ax = partida.dono ? partida.sent(partida.dono) * 1.2 : 0, gol = partida.est === 'gol';
@@ -233,7 +235,7 @@ function camera(dt, naRua) {
   } else { /* menus: cabe a turma toda no pedaço de tela que sobrou */
     const r = painel?.getBoundingClientRect(), lado = r && r.height > H * .9 && r.width < W * .8, fx = lado ? 1 - r.width / W : 1, fy = r && !lado ? Math.max(.24, 1 - r.height / H) : 1; ox = lado ? -r.width / 2 : 0; oy = r && !lado ? (1 - fy) * H / 2 : 0; fov = 36; const t = Math.tan(fov * Math.PI / 360), larg = 6.6, alt = 2.5, d = Math.max(larg / (2 * t * cam.aspect * fx), alt / (2 * t * fy)); alvo.set(meio(), .95, 0); pos.set(meio() + Math.sin(tt * .25) * .5, 1.1 + d * .13, d * .98); }
   if (muda || corte) { cam.position.copy(pos); olho.copy(alvo); corte = false; } else { const k = 1 - Math.exp(-7 * dt); cam.position.lerp(pos, k); olho.lerp(alvo, k); }
-  if (Math.abs(cam.fov - fov) > .01) cam.fov += (fov - cam.fov) * (muda ? 1 : Math.min(1, dt * 4)); if (ox || oy) cam.setViewOffset(W, H, ox, oy, W, H); else cam.clearViewOffset(); cam.lookAt(olho); cam.updateProjectionMatrix();
+  if (Math.abs(cam.fov - fov) > .01) cam.fov += (fov - cam.fov) * (muda ? 1 : Math.min(1, dt * 4)); if (ox || oy) cam.setViewOffset(W, H, ox, oy, W, H); else cam.clearViewOffset(); cam.near = perto; cam.lookAt(olho); cam.updateProjectionMatrix();
   /* bandeirinha colada na lente some, mas a sombra dela continua no chão */
   for (const o of varais) { const perto = naRua && pe && Math.abs(cam.position.x - o.position.x) < 5; o.material.colorWrite = o.material.depthWrite = !perto; }
 }
