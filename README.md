@@ -107,7 +107,7 @@ A lista completa também está no jogo, em Pausa > O que cada botão faz.
 | Atacar a bola levantada, ou bloquear perto da rede | X | quadrado | N |
 | Trocar de jogador | LB | L1 | L |
 
-No menu você escolhe se joga com teclado ou controle. O outro fica de reserva: se o controle desligar, o jogo pausa na hora e dá para seguir no teclado.
+No menu você escolhe se joga com teclado ou controle. O outro fica de reserva: se o controle desligar, o jogo pausa na hora, e quem apertar Continuar passa a comandar.
 No menu dá para escolher entre controlar a dupla ou só um jogador, com o parceiro no automático.
 A partida em andamento fica guardada no aparelho: na tela inicial aparece Continuar.
 Para mudar o ângulo da câmera: Pausa > Ajustar câmera (girar, inclinar e distância).
