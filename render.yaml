@@ -1,12 +1,7 @@
-# Configuração do Render para quem usa New > Blueprint: o site e o servidor das salas online.
+# Configuração do Render para quem usa New > Blueprint: um serviço só, com o jogo e as salas online.
 services:
   - type: web
-    name: bola-na-rua
-    runtime: static
-    buildCommand: rm -rf publico && mkdir publico && cp -r index.html css js fontes sons publico/
-    staticPublishPath: ./publico
-  - type: web
-    name: travinha-online
+    name: travinha
     runtime: node
     region: virginia
     plan: free

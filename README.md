@@ -36,18 +36,13 @@ Abra http://localhost:3000 em duas janelas, ou em outro aparelho da mesma rede p
 
 ## Publicar no Render
 
-São dois serviços do mesmo repositório:
-
-| Serviço | Tipo no Render | O que faz |
-|---|---|---|
-| site do jogo | Static Site | entrega as páginas. Build Command vazio e Publish Directory `./` |
-| salas online | Web Service | roda o modo online |
+Um Web Service só, que entrega o jogo e roda as salas online.
 
 Configuração do Web Service:
 
 | Campo | Valor |
 |---|---|
-| Name | `travinha-online` |
+| Name | `travinha` |
 | Language | Node |
 | Region | Virginia (a mais perto do Brasil) |
 | Root Directory | vazio |
@@ -55,11 +50,11 @@ Configuração do Web Service:
 | Start Command | `node servidor/servidor.js` |
 | Instance Type | Free |
 
-Se o endereço do Web Service não for `https://travinha-online.onrender.com`, troque a linha `SERVIDOR` em `js/online/endereco.js`.
+Se o endereço do Web Service não for `https://travinha.onrender.com`, troque a linha `SERVIDOR` em `js/online/endereco.js`.
 
 No plano grátis, o servidor dorme depois de 15 minutos sem ninguém e leva perto de 1 minuto para acordar. O jogo avisa enquanto espera.
 
-O `render.yaml` cria os dois serviços de uma vez, para quem preferir New > Blueprint.
+O `render.yaml` traz a mesma configuração, para quem preferir New > Blueprint.
 
 ## Como funcionam as salas
 
