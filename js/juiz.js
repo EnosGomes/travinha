@@ -20,12 +20,12 @@ export class Juiz {
     this.gorro = gorro(c); this.alt = .16; this.fixo = 0; this.f = null; this.t = 0; this.braco = ''; this.rel = 0; b.g.position.set(1.75, .16, -4.75);
   }
   /* no Natal ele põe gorro; na praia apita de cima do cadeirão */
-  veste(mapa) { this.gorro.visible = !!mapa.natal; this.fixo = mapa.areia ? -5.75 : 0; this.alt = mapa.areia ? 1.16 : .16; }
+  veste(mapa) { this.gorro.visible = !!mapa.natal; this.fixo = mapa.areia && !mapa.semRede ? -5.75 : 0; this.alt = this.fixo ? 1.16 : mapa.areia ? 0 : .16; this.linha = mapa.juiz || -5.35; }
   vai(x, z = -5.35) { this.b.g.position.x = x; this.b.g.position.z = z; }
   apita(t, braco) { this.t = t; this.braco = braco; this.tb = braco ? 1.8 : 0; }
   segue(dt, alvo, ox, oz) {
     const b = this.b, p = b.g.position; this.rel += dt; let v = 0;
-    if (alvo !== null) { p.z = this.fixo || -5.35; const d = Math.max(-11.3, Math.min(11.3, this.fixo ? 0 : alvo)) - p.x; if (Math.abs(d) > .5 || this.andando) { v = Math.sign(d) * Math.min(6.5, Math.abs(d) * 2.6); this.andando = Math.abs(d) > .12; p.x += v * dt; } }
+    if (alvo !== null) { p.z = this.fixo || this.linha; const d = Math.max(-11.3, Math.min(11.3, this.fixo ? 0 : alvo)) - p.x; if (Math.abs(d) > .5 || this.andando) { v = Math.sign(d) * Math.min(6.5, Math.abs(d) * 2.6); this.andando = Math.abs(d) > .12; p.x += v * dt; } }
     p.y = this.alt; b.v = Math.abs(v); const r = Math.abs(v) > 1.6 ? Math.sign(v) * 1.1 : Math.atan2(ox - p.x, oz - p.z); b.g.rotation.y += Math.atan2(Math.sin(r - b.g.rotation.y), Math.cos(r - b.g.rotation.y)) * Math.min(1, dt * 9);
     b.pose = 'pe'; b.anda(dt); this.rabo.rotation.z = Math.sin(this.rel * 11) * .55;
     const sopra = this.t > 0; if (sopra) { this.t -= dt; const [, b1] = b.br; b1.rotation.x = -2.05; b1.rotation.z = -.42; b.cab.scale.setScalar(1 + Math.sin(this.rel * 45) * .025); } else b.cab.scale.setScalar(1);
@@ -35,7 +35,7 @@ export class Juiz {
   /* FIM DE JOGO: entra em campo de quatro, pega a bola com a boca, dá uns passos, levanta ali mesmo,
      apita os três sopros e aponta para o centro. rede = no vôlei ele dá a volta para não atravessar a rede */
   comecaFim(bola, chao, rede, apita, acabou) {
-    const p = this.b.g.position, z = Math.max(-5.2, Math.min(5.2, bola.z)); this.t = this.tb = 0; this.f = { e: 'corre', t: 0, bola: new THREE.Vector3(bola.x, bola.y, z), chao, apita, acabou, r: bola.r, rumo: rede && p.x * bola.x < 0 ? [[Math.sign(bola.x) * Math.max(1, Math.abs(bola.x)), Math.min(p.z, -4.9)]] : [] }; const d = Math.hypot(p.x - bola.x, p.z - z); this.f.v = Math.max(5.5, Math.min(11, d / 1.9));
+    const p = this.b.g.position, lz = this.linha > -6 ? 5.2 : 7.4, z = Math.max(-lz, Math.min(lz, bola.z)); this.t = this.tb = 0; this.f = { e: 'corre', t: 0, bola: new THREE.Vector3(bola.x, bola.y, z), chao, apita, acabou, r: bola.r, rumo: rede && p.x * bola.x < 0 ? [[Math.sign(bola.x) * Math.max(1, Math.abs(bola.x)), Math.min(p.z, -4.9)]] : [] }; const d = Math.hypot(p.x - bola.x, p.z - z); this.f.v = Math.max(5.5, Math.min(11, d / 1.9));
   }
   get ocupado() { return !!this.f; }
   largaFim() { if (!this.f) return; const { acabou } = this.f; this.f = null; this.arruma(); acabou(); }

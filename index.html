@@ -21,6 +21,7 @@
   <div id="nomes" aria-hidden="true"></div><div id="carga" aria-hidden="true" hidden><i></i></div>
   <b id="piu" aria-hidden="true" hidden></b><p id="fala" role="status"></p>
   <p id="modoSaque" class="soV">Saque: <b>viagem</b></p>
+  <p id="avisoLinha" hidden>Leve a bola até a linha tracejada para poder chutar</p>
   <p id="licao" hidden><b></b><span></span><kbd></kbd></p>
   <p id="semRede" role="status" hidden>A conexão caiu. Voltando...</p>
   <ul id="legenda" aria-label="Botões"></ul>
@@ -29,12 +30,19 @@
   <div id="alavanca" aria-hidden="true"><i></i></div>
 </div>
 
+<button id="voltaTela" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8"/></svg>Voltar</button>
+
 <section id="inicio" hidden aria-labelledby="tInicio">
   <button id="continuar" type="button" hidden><b>Continuar</b><span id="continuarQual"></span></button>
   <h1 id="tInicio">Qual vai ser hoje?</h1>
-  <button id="jOnline" type="button"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="44" fill="#fff6e2"/><path d="M16 60h88M60 16c-30 26-30 62 0 88M60 16c30 26 30 62 0 88M24 36q36 17 72 0M24 84q36-17 72 0" fill="none" stroke="#2b1b3d" stroke-width="4.500"/></svg><b>Modo online</b><span>Crie uma sala ou entre na de um amigo. Vale para os dois jogos.</span></button>
-  <button id="jTravinha" type="button"><svg viewBox="0 0 120 120" aria-hidden="true"><path d="M18 96V34h84v62" fill="none" stroke="#fff6e2" stroke-width="9" stroke-linejoin="round"/><path d="M32 38v52M46 38v52M60 38v52M74 38v52M88 38v52M22 50h76M22 64h76M22 78h76" stroke="#fff6e2" stroke-width="1.6" opacity=".7"/><path d="M4 98h112v14H4z" fill="#ffc93c"/><circle cx="62" cy="78" r="20" fill="#fff"/><path d="m62 68 9 7-3 11H56l-3-11z" fill="#2b1b3d"/><path d="M62 58v10M81 72l-10 3M74 95l-6-9M50 95l6-9M43 72l10 3" stroke="#2b1b3d" stroke-width="3"/></svg><b>Travinha</b><span>Futebol de rua, 2 contra 2, gol pequeno. A calçada também joga.</span></button>
-  <button id="jVolei" type="button"><svg viewBox="0 0 120 120" aria-hidden="true"><path d="M14 30v82M106 30v82" stroke="#7b5535" stroke-width="8" stroke-linecap="round"/><path d="M14 50h92v28H14z" fill="#fff6e2"/><path d="M26 50v28M38 50v28M50 50v28M62 50v28M74 50v28M86 50v28M98 50v28M14 59h92M14 68h92" stroke="#2b1b3d" stroke-width="1.6"/><circle cx="66" cy="28" r="21" fill="#1f5fd0"/><path d="M66 28q-18-3-19-10M66 28q12-12 6-21M66 28q6 14 19 10" fill="none" stroke="#fff6e2" stroke-width="5"/></svg><b>Vôlei de rua</b><span>2 contra 2 no asfalto. Manchete, levanta e corta por cima da rede.</span></button>
+  <button id="jOnline" type="button"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="44" fill="#fff6e2"/><path d="M16 60h88M60 16c-30 26-30 62 0 88M60 16c30 26 30 62 0 88M24 36q36 17 72 0M24 84q36-17 72 0" fill="none" stroke="#2b1b3d" stroke-width="4.500"/></svg><b>Modo online</b><span>Crie uma sala ou entre na de um amigo. Vale para todos os jogos.</span></button>
+  <div id="jogos">
+    <button data-jogo="travinha" type="button"><svg viewBox="0 0 120 120" aria-hidden="true"><path d="M18 96V34h84v62" fill="none" stroke="#fff6e2" stroke-width="9" stroke-linejoin="round"/><path d="M32 38v52M46 38v52M60 38v52M74 38v52M88 38v52M22 50h76M22 64h76M22 78h76" stroke="#fff6e2" stroke-width="1.6" opacity=".7"/><path d="M4 98h112v14H4z" fill="#ffc93c"/><circle cx="62" cy="78" r="20" fill="#fff"/><path d="m62 68 9 7-3 11H56l-3-11z" fill="#2b1b3d"/><path d="M62 58v10M81 72l-10 3M74 95l-6-9M50 95l6-9M43 72l10 3" stroke="#2b1b3d" stroke-width="3"/></svg><b>Travinha</b><span>2 contra 2, gol pequeno na rua.</span></button>
+    <button data-jogo="travao" type="button"><svg viewBox="0 0 120 120" aria-hidden="true"><path d="M8 100V24h104v76" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round"/><path d="M20 28v70M34 28v70M48 28v70M62 28v70M76 28v70M90 28v70M104 28v70M12 40h96M12 54h96M12 68h96M12 82h96" stroke="#fff" stroke-width="1.4" opacity=".6"/><circle cx="60" cy="58" r="9" fill="#c98a5e"/><path d="M46 100V80q0-11 14-11t14 11v20z" fill="#2f9e57"/><path d="M48 76 28 58M72 76l20-18" stroke="#2f9e57" stroke-width="8" stroke-linecap="round"/><circle cx="26" cy="56" r="6" fill="#fff"/><circle cx="94" cy="56" r="6" fill="#fff"/><path d="M2 100h116v10H2z" fill="#ffc93c"/></svg><b>Travão</b><span>Um gol de estádio e um goleiro só.</span></button>
+    <button data-jogo="praia" type="button"><svg viewBox="0 0 120 120" aria-hidden="true"><path d="M0 66h120v54H0z" fill="#ecd3a0"/><path d="M0 52h120v16H0z" fill="#1590bb"/><circle cx="94" cy="24" r="13" fill="#ffe27a"/><path d="M12 92V46h52v46" fill="none" stroke="#fff" stroke-width="5"/><path d="M22 48v42M32 48v42M42 48v42M54 48v42M14 58h48M14 70h48M14 82h48" stroke="#fff" stroke-width="1.2" opacity=".8"/><circle cx="86" cy="90" r="16" fill="#fff"/><path d="m86 82 8 6-3 9H81l-3-9z" fill="#2b1b3d"/></svg><b>Futebol de areia</b><span>Goleiros, escanteio e pênaltis.</span></button>
+    <button data-jogo="volei" type="button"><svg viewBox="0 0 120 120" aria-hidden="true"><path d="M14 30v82M106 30v82" stroke="#7b5535" stroke-width="8" stroke-linecap="round"/><path d="M14 50h92v28H14z" fill="#fff6e2"/><path d="M26 50v28M38 50v28M50 50v28M62 50v28M74 50v28M86 50v28M98 50v28M14 59h92M14 68h92" stroke="#2b1b3d" stroke-width="1.6"/><circle cx="66" cy="28" r="21" fill="#1f5fd0"/><path d="M66 28q-18-3-19-10M66 28q12-12 6-21M66 28q6 14 19 10" fill="none" stroke="#fff6e2" stroke-width="5"/></svg><b>Vôlei</b><span>2 contra 2 na rua ou na areia.</span></button>
+    <button data-jogo="futvolei" type="button"><svg viewBox="0 0 120 120" aria-hidden="true"><path d="M0 92h120v28H0z" fill="#ecd3a0"/><path d="M12 40v62M108 40v62" stroke="#d9432f" stroke-width="7" stroke-linecap="round"/><path d="M12 48h96v24H12z" fill="#fff6e2"/><path d="M24 48v24M36 48v24M48 48v24M60 48v24M72 48v24M84 48v24M96 48v24M12 56h96M12 64h96" stroke="#2b1b3d" stroke-width="1.5"/><circle cx="64" cy="24" r="17" fill="#fff"/><path d="m64 15 9 6-3 10H58l-3-10z" fill="#2b1b3d"/><path d="M28 108q14-26 26-20" fill="none" stroke="#b97a50" stroke-width="9" stroke-linecap="round"/></svg><b>Futevôlei</b><span>Por cima da rede, sem as mãos.</span></button>
+  </div>
   <button id="maisJogos" type="button" onclick="location.href='https://enosgomes.github.io/tito-games/'">Mais jogos</button>
   <versao-tito jogo="travinha"></versao-tito>
 </section>
@@ -43,6 +51,7 @@
   <h1 id="titulo">Travinha</h1>
   <p id="resumo">Dois tempos de 5 minutos. Quem ganha fica na rua.</p>
   <p class="rot" id="rotTipo">Modo</p><div id="tipos" role="group" aria-labelledby="rotTipo"></div>
+  <p class="rot soT" id="rotEstilo">Jogadas</p><div id="estilos" class="soT" role="group" aria-labelledby="rotEstilo"></div><p id="dicaEstilo" class="dica soT"></p>
   <p class="rot" id="rotAparelho">Jogar com</p><div id="aparelhos" role="group" aria-labelledby="rotAparelho"></div><p id="avisoAparelho" class="dica" role="status" hidden></p>
   <p class="rot" id="rotCor">Cor da sua dupla</p><div id="cores" role="group" aria-labelledby="rotCor"></div>
   <p class="rot" id="rotComando">Você controla</p><div id="comandos" role="group" aria-labelledby="rotComando"></div>
@@ -54,7 +63,7 @@
   <button id="menuSom" class="solto" type="button">Som</button>
   <button id="voltarInicio" class="solto" type="button">Voltar ao menu inicial</button>
   <details><summary>Como se joga</summary>
-    <ul class="soV">
+    <ul class="so-volei">
       <li><b>Saque:</b> segure para dar força e solte na faixa verde. A direção escolhe o canto. O padrão é o <b>viagem</b>, com salto e força. O outro modo é o <b>copinho</b>, por baixo: alto, lento e seguro. O estilo escolhido fica sempre escrito no canto da tela.</li>
       <li><b>Três toques:</b> a sua dupla recebe, levanta e ataca. Ninguém toca duas vezes seguidas, só depois de um bloqueio.</li>
       <li><b>Aperte cedo, mire depois:</b> quando a bola vier, aperte toque ou atacar. O craque se ajeita sozinho e a direção passa a mirar.</li>
@@ -70,18 +79,54 @@
       <li><b>Fôlego na areia:</b> correr, saltar e mergulhar cansam. Com a barrinha vermelha, o craque corre e salta menos. Entre os pontos ele respira.</li>
       <li><b>Sol e vento:</b> sem óculos, o sol atrapalha na bola alta. A biruta em cima da rede mostra o vento, e o círculo no chão já conta com ele.</li>
     </ul>
-    <ul class="soT">
+    <ul class="so-futvolei">
+      <li><b>Sem as mãos:</b> o botão de toque escolhe sozinho entre pé, coxa, peito e cabeça, conforme a altura da bola.</li>
+      <li><b>Três toques:</b> a dupla recebe, levanta e ataca. Ninguém toca duas vezes seguidas.</li>
+      <li><b>Atacar:</b> cabeceia a bola levantada. <b>Shark attack:</b> sobe a sola do pé por cima da rede. Sai mais forte e erra mais.</li>
+      <li><b>Na pinta:</b> o círculo no chão fica verde na hora certa de apertar.</li>
+      <li><b>Saque:</b> a bola sai do chão, no montinho de areia. Segure e solte na faixa verde.</li>
+      <li><b>Pontos:</b> set de 18, com dois de diferença. No melhor de 3, o último vai a 15. Os times trocam de lado a cada 6 pontos.</li>
+      <li><b>Areia, sol e vento:</b> correr e saltar cansam, e o vento entorta a bola. O círculo no chão já conta com ele.</li>
+    </ul>
+    <ul class="so-travinha">
       <li><b>Chute:</b> segure para dar força. Se passar da marca vermelha, a bola sobe. A direção escolhe o canto.</li>
-      <li><b>Bicicleta:</b> com a bola no alto, aperte chute antes de ela cair. Dê um lençol, ou levante a bola sozinho com o mesmo botão, e emende.</li>
-      <li><b>Pedalada e elástico:</b> use com o marcador perto. Se ele cair na finta, você arranca livre.</li>
-      <li><b>Caneta e lençol:</b> só saem com o marcador na sua frente. Repetir o mesmo drible facilita a vida dele.</li>
-      <li><b>Calçada:</b> perto do meio-fio, bata a bola na quina e busque na frente. Chute e passe também batem e voltam.</li>
       <li><b>Chute rasteiro:</b> segure RB, R1 ou Q junto com o chute. A bola vai no chão com qualquer força.</li>
-      <li><b>Sem a bola:</b> chute vira bote. Controlando a dupla, você também troca de jogador. Bote na hora do drible deixa você no chão.</li>
-      <li><b>Só o meu craque:</b> o parceiro joga sozinho. Com a bola no pé dele, aperte passe para pedir.</li>
-      <li><b>Câmera:</b> por trás do ataque ou de lado, como na TV. Mude quando quiser no botão da câmera, na pausa ou na tecla V. Segure Tab para ver os times e os números do jogo. Para girar, inclinar ou afastar, abra Pausa e Ajustar câmera.</li>
       <li><b>Correr cansa:</b> segure Shift para correr. A barrinha embaixo do craque mostra o fôlego. Se ela zerar, ele só anda até respirar um pouco.</li>
+      <li><b>Sem a bola:</b> chute vira bote. Controlando a dupla, você também troca de jogador.</li>
+      <li><b>Modo simples:</b> só passe e chute. <b>Modo completo:</b> entram a bicicleta e os sete dribles.</li>
+      <li><b>Dribles:</b> pedalada, elástico e roleta servem com o marcador perto. Caneta, vaca, lençol e carretilha passam a bola por ele e você busca do outro lado. Repetir o mesmo drible facilita a vida dele.</li>
+      <li><b>Bicicleta:</b> com a bola no alto, aperte chute antes de ela cair. Dê um lençol e emende.</li>
+      <li><b>Só o meu craque:</b> o parceiro joga sozinho. Com a bola no pé dele, aperte passe para pedir.</li>
       <li><b>Área de giz:</b> quem ataca não entra. Quem defende só entra para buscar a bola.</li>
+    </ul>
+    <ul class="so-travao">
+      <li><b>Um gol só:</b> os dois times atacam o mesmo gol, que tem um goleiro neutro.</li>
+      <li><b>Linha tracejada:</b> roubou a bola ou pegou a reposição do goleiro? Leve a bola até a linha antes de chutar. Gol sem passar por ela não vale.</li>
+      <li><b>Rebote:</b> se o goleiro espalmar e a bola sobrar para o seu time, pode chutar direto.</li>
+      <li><b>Depois do gol:</b> quem levou sai com a bola, de trás da linha.</li>
+      <li><b>Chute:</b> segure para dar força. Se passar da marca vermelha, a bola sobe. A direção escolhe o canto.</li>
+      <li><b>Chute rasteiro:</b> segure RB, R1 ou Q junto com o chute. A bola vai no chão com qualquer força.</li>
+      <li><b>Correr cansa:</b> segure Shift para correr. A barrinha embaixo do craque mostra o fôlego. Se ela zerar, ele só anda até respirar um pouco.</li>
+      <li><b>Sem a bola:</b> chute vira bote. Controlando a dupla, você também troca de jogador.</li>
+      <li><b>Modo simples:</b> só passe e chute. <b>Modo completo:</b> entram a bicicleta e os sete dribles.</li>
+      <li><b>Dribles:</b> pedalada, elástico e roleta servem com o marcador perto. Caneta, vaca, lençol e carretilha passam a bola por ele e você busca do outro lado. Repetir o mesmo drible facilita a vida dele.</li>
+      <li><b>Bicicleta:</b> com a bola no alto, aperte chute antes de ela cair. Dê um lençol e emende.</li>
+      <li><b>Só o meu craque:</b> o parceiro joga sozinho. Com a bola no pé dele, aperte passe para pedir.</li>
+    </ul>
+    <ul class="so-praia">
+      <li><b>Dois mais o goleiro:</b> você joga com a dupla na linha, e cada time tem um goleiro da máquina.</li>
+      <li><b>Areia:</b> a bola quica e corre pouco. O passe longo sai pelo alto.</li>
+      <li><b>Bola parada:</b> lateral, escanteio e falta. Na falta não tem barreira, e quem sofreu é quem bate. Perto do gol, é pênalti.</li>
+      <li><b>Tiro de meta:</b> o goleiro repõe com a mão.</li>
+      <li><b>Sem empate:</b> três períodos. Se empatar, prorrogação de 1 minuto. Se continuar, três pênaltis para cada lado.</li>
+      <li><b>Chute:</b> segure para dar força. Se passar da marca vermelha, a bola sobe. A direção escolhe o canto.</li>
+      <li><b>Chute rasteiro:</b> segure RB, R1 ou Q junto com o chute. A bola vai no chão com qualquer força.</li>
+      <li><b>Correr cansa:</b> segure Shift para correr. A barrinha embaixo do craque mostra o fôlego. Se ela zerar, ele só anda até respirar um pouco.</li>
+      <li><b>Sem a bola:</b> chute vira bote. Controlando a dupla, você também troca de jogador.</li>
+      <li><b>Modo simples:</b> só passe e chute. <b>Modo completo:</b> entram a bicicleta e os sete dribles.</li>
+      <li><b>Dribles:</b> pedalada, elástico e roleta servem com o marcador perto. Caneta, vaca, lençol e carretilha passam a bola por ele e você busca do outro lado. Repetir o mesmo drible facilita a vida dele.</li>
+      <li><b>Bicicleta:</b> com a bola no alto, aperte chute antes de ela cair. Dê um lençol e emende.</li>
+      <li><b>Só o meu craque:</b> o parceiro joga sozinho. Com a bola no pé dele, aperte passe para pedir.</li>
     </ul>
     <p class="cel"><b>Celular:</b> polegar esquerdo anda, e corre quando você empurra até o fim.</p>
   </details>
@@ -91,16 +136,16 @@
   <div class="ficha"><p id="passoMapa">Onde vai ser o jogo?</p><h2 id="nomeMapa" aria-live="polite"></h2><p id="textoMapa"></p></div>
   <div class="lugar"><div id="listaMapas" role="group" aria-label="Mapa"></div>
   <div id="oculos" hidden><span id="rotOculos">Óculos de sol</span><div id="oculosOp" role="group" aria-labelledby="rotOculos"><button type="button" data-id="sim">Com</button><button type="button" data-id="nao">Sem</button></div></div></div>
-  <div class="vai"><button id="voltaMenu" type="button">Voltar</button><button id="vaiCraque" class="forte" type="button">Escolher craque</button></div>
+  <div class="vai"><button id="vaiCraque" class="forte" type="button">Escolher craque</button></div>
 </section>
 
 <section id="escolha" hidden aria-labelledby="nomeQuem">
   <div class="ficha"><p id="passoQuem"></p><h2 id="nomeQuem" aria-live="polite"></h2><p id="domQuem"></p></div>
   <div id="rostos" role="group" aria-label="Craque"></div>
-  <div class="vai"><button id="voltarMenu" type="button">Voltar</button><button id="vaiJogo" class="forte" type="button">Escolher parceiro</button></div>
+  <div class="vai"><button id="vaiJogo" class="forte" type="button">Escolher parceiro</button></div>
 </section>
 
-<section id="pausa" class="cartaz" hidden aria-labelledby="tp"><h2 id="tp">Pausado</h2><p id="pausaOn" hidden>A partida continua. Enquanto este menu está aberto, a máquina joga por você.</p><button id="voltar" class="forte" type="button">Continuar</button><button id="reiniciar" type="button">Recomeçar</button><button id="verBotoes" type="button">O que cada botão faz</button><button id="abreAjuste" type="button">Ajustar câmera</button><button id="mudaComando" type="button">Você controla</button><button id="som" type="button">Som</button><button id="sair" type="button">Voltar ao menu inicial</button></section>
+<section id="pausa" class="cartaz" hidden aria-labelledby="tp"><h2 id="tp">Pausado</h2><p id="pausaOn" hidden>A partida continua. Enquanto este menu está aberto, a máquina joga por você.</p><button id="voltar" class="forte" type="button">Continuar</button><div id="pAparelhoBox"><span id="rpAparelho">Jogar com</span><div id="pAparelho" class="par" role="group" aria-labelledby="rpAparelho"></div></div><button id="reiniciar" type="button">Recomeçar</button><button id="verBotoes" type="button">O que cada botão faz</button><button id="abreAjuste" type="button">Ajustar câmera</button><button id="mudaComando" type="button">Você controla</button><button id="som" type="button">Som</button><button id="sair" type="button">Voltar ao menu inicial</button></section>
 <section id="controle" class="cartaz" hidden aria-labelledby="tCont"><h2 id="tCont">Você controla</h2>
   <p class="rot" id="rAparelho">Jogar com</p><div id="cAparelho" class="par" role="group" aria-labelledby="rAparelho"></div>
   <p class="rot" id="rQuem">Jogadores</p><div id="cQuem" class="par" role="group" aria-labelledby="rQuem"></div>
@@ -112,7 +157,7 @@
   <label for="eixoGiro"><span><b>Girar</b><output id="vGiro" for="eixoGiro"></output></span><input id="eixoGiro" type="range" min="-45" max="45" step="1"><span class="pontas"><i>esquerda</i><i>direita</i></span></label>
   <label for="eixoInclina"><span><b>Inclinar</b><output id="vInclina" for="eixoInclina"></output></span><input id="eixoInclina" type="range" min="8" max="75" step="1"><span class="pontas"><i>rente ao chão</i><i>de cima</i></span></label>
   <label for="eixoLonge"><span><b>Distância</b><output id="vLonge" for="eixoLonge"></output></span><input id="eixoLonge" type="range" min="-40" max="40" step="1"><span class="pontas"><i>perto</i><i>longe</i></span></label>
-  <div class="vai"><button id="voltaPausa" type="button">Voltar</button><button id="zeraAjuste" type="button">Padrão</button><button id="fechaAjuste" class="forte" type="button">Jogar</button></div>
+  <div class="vai"><button id="zeraAjuste" type="button">Padrão</button><button id="fechaAjuste" class="forte" type="button">Jogar</button></div>
 </section>
 <section id="botoes" class="cartaz" hidden aria-labelledby="tBot"><h2 id="tBot">O que cada botão faz</h2><table id="tabBotoes"></table><p class="cel">No celular, os botões da tela mudam de nome conforme o lance.</p><button id="fechaBotoes" class="forte" type="button">Voltar</button></section>
 <section id="intervalo" class="cartaz" hidden aria-labelledby="tInt"><h2 id="tInt">Intervalo</h2><div id="intPlacar" class="placarao"></div><ul id="intLista" class="lances"></ul><p id="intEspera" hidden>A partida continua sozinha em instantes.</p><button id="segundo" class="forte" type="button">Segundo tempo</button></section>
@@ -124,19 +169,20 @@
   <p class="estado" id="onEstado" role="status"></p>
   <button id="onCriar" class="forte" type="button">Criar sala</button><button id="onEntrar" class="forte" type="button">Entrar em sala</button><button id="onVolta" type="button">Voltar ao menu inicial</button></section>
 <section id="salaCria" class="cartaz larga" hidden aria-labelledby="tCria"><h2 id="tCria">Criar sala</h2>
-  <p class="rot" id="rsJogo">Jogo</p><div id="sJogo" class="par" role="group" aria-labelledby="rsJogo"></div>
+  <p class="rot" id="rsJogo">Jogo</p><div id="sJogo" class="par tres" role="group" aria-labelledby="rsJogo"></div>
+  <div id="blocoEstilo"><p class="rot" id="rsEstilo">Jogadas</p><div id="sEstilo" class="par" role="group" aria-labelledby="rsEstilo"></div></div>
   <p class="rot" id="rsMapa">Mapa</p><div id="sMapa" class="par tres" role="group" aria-labelledby="rsMapa"></div>
   <p class="rot" id="rsTempo">Partida</p><div id="sTempo" class="par tres" role="group" aria-labelledby="rsTempo"></div>
   <p class="rot" id="rsNivel">Máquina nas vagas vazias</p><div id="sNivel" class="par tres" role="group" aria-labelledby="rsNivel"></div>
   <p class="rot" id="rsTipo">Quem pode entrar</p><div id="sTipo" class="par" role="group" aria-labelledby="rsTipo"></div>
   <label class="campo" for="sSenha" id="cSenha">Senha da sala<input id="sSenha" type="text" maxlength="20" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="3 letras ou números, no mínimo"></label>
   <p class="estado" id="criaEstado" role="status"></p>
-  <div class="vai"><button id="criaVolta" type="button">Voltar</button><button id="criaVai" class="forte" type="button">Criar sala</button></div></section>
+  <div class="vai"><button id="criaVai" class="forte" type="button">Criar sala</button></div></section>
 <section id="salaEntra" class="cartaz larga" hidden aria-labelledby="tEntra"><h2 id="tEntra">Entrar em sala</h2>
   <ul id="salas"></ul>
   <div class="lado"><label class="campo" for="eCodigo">Código<input id="eCodigo" type="text" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false"></label><label class="campo" for="eSenha">Senha, se tiver<input id="eSenha" type="text" maxlength="20" autocomplete="off" autocapitalize="none" spellcheck="false"></label></div>
   <p class="estado" id="entraEstado" role="status"></p>
-  <div class="vai"><button id="entraVolta" type="button">Voltar</button><button id="entraVai" class="forte" type="button">Entrar</button></div></section>
+  <div class="vai"><button id="entraVai" class="forte" type="button">Entrar</button></div></section>
 <section id="sala" class="cartaz larga" hidden aria-labelledby="tSala"><div id="salaTopo"><h2 id="tSala"></h2><span id="salaSinal"></span></div>
   <p id="salaRegras"></p><div id="salaTimes"></div>
   <p class="rot" id="rsCraque">Seu craque</p><div id="salaRostos" role="group" aria-labelledby="rsCraque"></div>

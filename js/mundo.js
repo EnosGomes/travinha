@@ -16,7 +16,7 @@ export class Mundo {
     this.por(geral, [p.tipo, p.x, p.z, 0, {}], -1); mapa.pecas.forEach((q, i) => this.por(geral, q, i));
     for (const c of mapa.chao) if (c[0] === 'agua') this.blocos.push(bl(c[1], c[2], c[3] * .82, c[4] * .82, 0, .1, false, true, { topo: Infinity }));
     this.borda(geral); this.grupo.add(geral.malha(this.mat));
-    if (mapa.areia) this.grupo.add(areal()); else { const ch = new THREE.Mesh(new THREE.PlaneGeometry(this.W, this.D), neve(new THREE.MeshLambertMaterial({ map: pintarChao(mapa) }))); ch.rotation.x = -Math.PI / 2; ch.receiveShadow = true; this.grupo.add(ch); }
+    if (mapa.areia) this.grupo.add(areal(mapa.campo)); else { const ch = new THREE.Mesh(new THREE.PlaneGeometry(this.W, this.D), neve(new THREE.MeshLambertMaterial({ map: pintarChao(mapa) }))); ch.rotation.x = -Math.PI / 2; ch.receiveShadow = true; this.grupo.add(ch); }
     const lg = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), neve(new THREE.MeshLambertMaterial({ color: mapa.corChao }))); lg.rotation.x = -Math.PI / 2; lg.position.y = -.05; this.grupo.add(lg);
     if (!mapa.leve) { this.malhaCaminho(); this.filtrar(); } /* mapa de bola não precisa de esconderijo nem de caminho */
   }
@@ -89,6 +89,6 @@ export class Mundo {
   /* ---- portas: o caminho das crianças passa por elas, porque elas sabem abrir ---- */
   mexe(p, abre) { if (p.aberta === abre) return false; p.aberta = abre; p.b.fora = abre; p.fecha = 0; return true; }
   anima(dt, gente) { for (const p of this.portas) { p.g += ((p.aberta ? 1 : 0) - p.g) * Math.min(1, dt * 9); p.malha.rotation.y = p.rot + p.g * 1.75; if (p.fecha > 0 && (p.fecha -= dt) <= 0) { if (gente.some(q => Math.hypot(q.x - p.x, q.z - p.z) < 1)) p.fecha = .4; else this.mexe(p, false); } } }
-  fim() { this.grupo.traverse(o => { o.geometry?.dispose(); if (o.material) { o.material.map?.dispose(); o.material.dispose(); } }); this.grupo.removeFromParent(); }
+  fim() { this.grupo.traverse(o => { o.geometry?.dispose(); if (o.material) { if (!this.mapa.areia) o.material.map?.dispose(); o.material.dispose(); } /* as fotos da areia ficam guardadas */ }); this.grupo.removeFromParent(); }
 }
 const bl = (x, z, w, d, rot, h, anda, ve, o = {}) => ({ topo: o.topo ?? h, y0: o.y0 || 0, agua: o.agua || 0, folhagem: !!o.folhagem, fora: false, x, z, hw: w / 2, hd: d / 2, co: Math.cos(rot), si: Math.sin(rot), h, anda, ve, R: Math.hypot(w, d) / 2 });

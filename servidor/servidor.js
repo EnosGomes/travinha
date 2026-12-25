@@ -15,7 +15,7 @@ const site = http.createServer(async (q, r) => {
   /* o jogo chama este endereço para acordar o servidor antes de conectar */
   if (u === '/saude') { r.writeHead(200, { 'content-type': 'application/json', 'access-control-allow-origin': '*', 'cache-control': 'no-store' }); r.end(JSON.stringify({ ok: true, ...total() })); return; }
   if (u === '/') u = '/index.html'; const alvo = path.normalize(path.join(RAIZ, u));
-  if (!/^\/(index\.html|(css|js|fontes|sons)\/[\w./-]+)$/.test(u) || !alvo.startsWith(RAIZ) || u.includes('..')) { r.writeHead(404).end('Não encontrado'); return; }
+  if (!/^\/(index\.html|(css|js|fontes|sons|texturas)\/[\w./-]+)$/.test(u) || !alvo.startsWith(RAIZ) || u.includes('..')) { r.writeHead(404).end('Não encontrado'); return; }
   try { const s = await stat(alvo); if (!s.isFile()) throw 0; r.writeHead(200, { 'content-type': TIPOS[path.extname(alvo)] || 'application/octet-stream', 'content-length': s.size, 'cache-control': 'no-cache' }); q.method === 'HEAD' ? r.end() : createReadStream(alvo).pipe(r); } catch { r.writeHead(404).end('Não encontrado'); }
 });
 const wss = new WebSocketServer({ server: site, path: '/salas', maxPayload: 4096, perMessageDeflate: false }); wss.on('connection', ws => { ws._socket?.setNoDelay?.(true); atende(ws); });

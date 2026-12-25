@@ -1,19 +1,22 @@
 # Bola na Rua
 
-Dois jogos de rua em 3D, em português, que rodam no navegador, sempre 2 contra 2:
+Cinco jogos de rua e de praia em 3D, em português, que rodam no navegador, sempre 2 contra 2:
 
-- **Travinha:** futebol com gol pequeno, calçada que devolve a bola e dois tempos de 5 minutos.
-- **Vôlei de rua:** saque viagem ou copinho, toque, manchete, cortada, bloqueio e peixinho, em 1 set ou melhor de 3.
+- **Travinha:** futebol com gol pequeno na rua, em dois tempos de 5 minutos.
+- **Travão:** um gol de estádio (7,32 x 2,44) com um goleiro só. Os dois times atacam o mesmo gol e precisam sair com a bola de trás da linha.
+- **Futebol de areia:** dois goleiros, lateral, escanteio, falta sem barreira, pênalti, três períodos, prorrogação e disputa de pênaltis.
+- **Vôlei:** saque viagem ou copinho, toque, manchete, cortada, bloqueio e peixinho, em 1 set ou melhor de 3.
+- **Futevôlei:** pé, coxa, peito e cabeça, com shark attack. Sets de 18 pontos.
 
-Os dois têm partida contra a máquina, treino (sozinho ou em dupla) e modo online com salas.
+Todos têm partida contra a máquina, treino (sozinho ou em dupla) e modo online com salas. Nos jogos de bola no pé, dá para escolher o modo simples (só passe e chute) ou completo (bicicleta e sete dribles).
 
 ## Mapas
 
 | Mapa | Onde vale | O que muda |
 |---|---|---|
-| Rua 27 | travinha e vôlei | asfalto, giz e calçada, no fim da tarde |
-| Areia | vôlei | quadra de 16 x 8, sets de 21, troca de lado a cada 7 pontos, vento, cansaço, regata e óculos de sol opcional |
-| Noite Feliz | travinha e vôlei | a mesma rua na noite de Natal, com neve e pisca-pisca |
+| Rua 27 | travinha, travão e vôlei | asfalto, giz e calçada, no fim da tarde |
+| Areia | vôlei, futevôlei e futebol de areia | no vôlei: quadra de 16 x 8, sets de 21, troca de lado a cada 7 pontos, vento, cansaço, regata e óculos de sol opcional |
+| Noite Feliz | travinha, travão e vôlei | a mesma rua na noite de Natal, com neve e pisca-pisca |
 
 ## Rodar no computador
 
@@ -76,7 +79,7 @@ No repositório: Settings > Pages > Deploy from a branch > `main` e `/ (root)`. 
 
 A lista completa também está no jogo, em Pausa > O que cada botão faz.
 
-### Travinha
+### Travinha, travão e futebol de areia
 
 | Ação | Xbox | PlayStation | Teclado |
 |---|---|---|---|
@@ -90,7 +93,9 @@ A lista completa também está no jogo, em Pausa > O que cada botão faz.
 | Elástico | B | círculo | I ou 2 |
 | Caneta | LB | L1 | O ou 3 |
 | Lençol | LT | L2 | P ou 4 |
-| Tabela na calçada | direcional para baixo | direcional para baixo | L ou 5 |
+| Roleta | direcional para baixo | direcional para baixo | K ou 5 |
+| Drible da vaca | direcional para a esquerda | direcional para a esquerda | L ou 6 |
+| Carretilha | direcional para a direita | direcional para a direita | H ou 7 |
 | Ver times e números (segurar) | direcional para cima | direcional para cima | Tab |
 | Mudar a câmera | View | Create ou Share | V |
 | Pausar | Start | Options | Esc |
@@ -107,6 +112,8 @@ A lista completa também está no jogo, em Pausa > O que cada botão faz.
 | Atacar a bola levantada, ou bloquear perto da rede | X | quadrado | N |
 | Trocar de jogador | LB | L1 | L |
 
+No futevôlei, Y, triângulo ou M é o shark attack, e não tem bloqueio nem modo de saque.
+
 No menu você escolhe se joga com teclado ou controle. O outro fica de reserva: se o controle desligar, o jogo pausa na hora, e quem apertar Continuar passa a comandar.
 No menu dá para escolher entre controlar a dupla ou só um jogador, com o parceiro no automático.
 A partida em andamento fica guardada no aparelho: na tela inicial aparece Continuar.
@@ -117,14 +124,15 @@ No celular, os botões aparecem na tela.
 
 | Arquivo | O que tem |
 |---|---|
-| `js/partida.js` | travinha: regras, física da bola, dribles, fôlego, dificuldade e duração |
-| `js/volei.js` | vôlei: regras, física, toques, dificuldade e tamanho dos sets |
+| `js/partida.js` | travinha, travão e futebol de areia: campos, goleiro, bola parada, pênaltis, física da bola, dribles, fôlego, dificuldade e duração |
+| `js/volei.js` | vôlei e futevôlei: regras, física, toques, dificuldade e tamanho dos sets |
 | `js/craques.js` | personagens, cores dos times e animações |
 | `js/jogo.js` | menus, câmera, controles e placar |
 | `js/mapas/rua-da-bola.js` | a rua de dia e a Noite Feliz |
 | `js/mapas/areia.js` | a praia |
 | `js/neve.js` | flocos e neve assentada da Noite Feliz |
-| `js/areal.js` | a areia da praia e as fitas da quadra |
+| `js/areal.js`, `texturas/` | a areia da praia, com fotos do Poly Haven (CC0), e as fitas da quadra |
+| `js/goleiro.js` | desenho do goleiro e do gol grande |
 | `js/enfeites.js` | mar, vento, pegadas, pisca-pisca e luzes |
 | `js/pecas.js`, `js/mundo.js` | peças do cenário e montagem do mapa |
 | `js/juiz.js` | o cachorro juiz |

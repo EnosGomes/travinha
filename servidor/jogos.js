@@ -2,20 +2,20 @@
    Para pôr outro jogo no online, acrescente um item em JOGOS: as salas (salas.js) não mudam. */
 import { Partida, NIVEIS } from '../js/partida.js';
 import { Volei, FORMATOS } from '../js/volei.js';
-import { tira, poe, encolhe, abreComando, soSegura, DRIBLES, AUSENTE } from '../js/online/estado.js';
+import { tira, poe, encolhe, abreComando, soSegura, driblesDe, daRede, AUSENTE } from '../js/online/estado.js';
 import { readFileSync } from 'node:fs';
 
 /* os craques moram junto do desenho em 3D; aqui só interessam os números deles */
 const fonte = readFileSync(new URL('../js/craques.js', import.meta.url), 'utf8'), ini = fonte.indexOf('[', fonte.indexOf('export const CRAQUES'));
 const CRAQUES = new Function('return ' + fonte.slice(ini, fonte.indexOf('];', ini) + 1))();
 
-const MAPAS = { travinha: ['rua', 'noite'], volei: ['rua', 'areia', 'noite'] };
+const MAPAS = { travinha: ['rua', 'noite'], travao: ['rua', 'noite'], praia: ['areia'], volei: ['rua', 'areia', 'noite'], futvolei: ['areia'] };
 const CALADOS = new Set(['aviso', 'modoSaque', 'armou', 'trocou']); /* só interessam a quem apertou, e o aparelho dele já mostrou */
 
 export const VAGAS = 4, TIPOS = CRAQUES.length;
 /* confere o que veio de fora: nada que não esteja nas listas passa */
 export function confere(c) {
-  const jogo = c?.jogo === 'volei' ? 'volei' : 'travinha'; return { jogo, mapa: MAPAS[jogo].includes(c?.mapa) ? c.mapa : 'rua', nivel: Object.hasOwn(NIVEIS, c?.nivel) ? c.nivel : 'normal', formato: Object.hasOwn(FORMATOS, c?.formato) ? c.formato : 'curto', minutos: [2, 3, 5].includes(c?.minutos) ? c.minutos : 5 };
+  const jogo = Object.hasOwn(MAPAS, c?.jogo) ? c.jogo : 'travinha'; return { jogo, estilo: c?.estilo === 'simples' ? 'simples' : 'completo', mapa: MAPAS[jogo].includes(c?.mapa) ? c.mapa : MAPAS[jogo][0], nivel: Object.hasOwn(NIVEIS, c?.nivel) ? c.nivel : 'normal', formato: Object.hasOwn(FORMATOS, c?.formato) ? c.formato : 'curto', minutos: [2, 3, 5].includes(c?.minutos) ? c.minutos : 5 };
 }
 
 export class Rodada {
@@ -23,8 +23,8 @@ export class Rodada {
   constructor(cfg, craques, ajudas) {
     const livres = CRAQUES.map((_, i) => i).filter(i => !craques.includes(i)).sort(() => Math.random() - .5); this.cfg = cfg; this.ids = craques.map(c => c ?? livres.pop()); this.eventos = [];
     const t = [[0, 1], [2, 3]].map(l => l.map(i => CRAQUES[this.ids[i]])), ev = (e, d) => { if (!CALADOS.has(e)) this.eventos.push([e, encolhe(d ?? null, this.p.js)]); };
-    this.p = cfg.jogo === 'volei' ? new Volei(t, cfg.nivel, ev, true, cfg.formato, true, cfg.mapa === 'areia' ? 'areia' : 'rua', [true, true], true) : new Partida(t, cfg.nivel, ev, true, cfg.minutos, true, true);
-    if (cfg.jogo === 'volei') this.p.js.forEach((q, i) => { q.ajuda = ajudas[i] || null; });
+    this.p = daRede(cfg.jogo) ? new Volei(t, cfg.nivel, ev, true, cfg.formato, true, cfg.jogo === 'futvolei' ? 'fute' : cfg.mapa === 'areia' ? 'areia' : 'rua', [true, true], true) : new Partida(t, cfg.nivel, ev, true, cfg.minutos, true, true, cfg.jogo, cfg.estilo === 'simples');
+    if (daRede(cfg.jogo)) this.p.js.forEach((q, i) => { q.ajuda = ajudas[i] || null; });
     this.filas = Array.from({ length: VAGAS }, () => ({ l: [], ultimo: null, visto: 0, seca: 1e9, cheia: 0 })); this.espera = 0;
   }
   get fim() { return this.p.est === 'fim'; }
@@ -40,7 +40,7 @@ export class Rodada {
   larga(i) { const f = this.filas[i]; f.l = []; f.ultimo = null; f.seca = 1e9; this.p.js[i].ctl = null; }
   volta(i) { this.filas[i] = { l: [], ultimo: null, visto: 0, seca: 1e9, cheia: 0 }; }
   passo(dt) {
-    const p = this.p, D = DRIBLES[this.cfg.jogo];
+    const p = this.p, D = driblesDe(this.cfg.jogo);
     if (p.est === 'intervalo') { this.espera += dt; for (const f of this.filas) this.anda(f); if (this.espera > 8) { this.espera = 0; p.segundoTempo(); this.eventos.push(['voltou', null]); } return; }
     this.filas.forEach((f, i) => { const c = this.anda(f), q = p.js[i]; q.ctl = !c || f.seca > 60 ? null : c[2] & AUSENTE ? null : f.seca ? soSegura(abreComando(c, D)) : abreComando(c, D); }); p.passo(dt);
   }

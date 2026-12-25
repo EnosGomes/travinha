@@ -39,7 +39,7 @@ function praia(g, dados) {
   const lam = c => new THREE.MeshLambertMaterial({ color: c, side: THREE.DoubleSide }), barco = new THREE.Group(), casco = new THREE.Mesh(new THREE.BoxGeometry(4, .7, 1.2), lam('#e34a3a')), v = new THREE.Shape(); v.moveTo(0, 0); v.lineTo(2.6, 0); v.lineTo(0, 5.4); v.closePath(); const vela = new THREE.Mesh(new THREE.ShapeGeometry(v), lam('#fffaf0')); vela.position.set(-.4, .7, 0); barco.add(casco, vela); barco.position.set(26, .3, -78); g.add(barco);
   const aves = Array.from({ length: 5 }, (_, i) => { const a = new THREE.Group(), m = new THREE.MeshBasicMaterial({ color: '#ffffff', side: THREE.DoubleSide }); a.asas = [-1, 1].map(s => { const e = new THREE.Group(), q = new THREE.Mesh(new THREE.PlaneGeometry(.9, .22).rotateX(-Math.PI / 2), m); q.position.x = s * .45; e.add(q); a.add(e); return e; }); a.f = i * 1.7; g.add(a); return a; });
   /* birutinha no poste da rede mostra para onde o vento sopra */
-  const mastro = new THREE.Mesh(new THREE.CylinderGeometry(.025, .025, 1.1, 6), lam('#f4f0e4')); mastro.position.set(0, 2.9, -4.75); const bir = new THREE.Group(); bir.position.set(0, 3.38, -4.75); for (let i = 0; i < 4; i++) { const c = new THREE.Mesh(new THREE.CylinderGeometry(.1 - i * .018, .118 - i * .018, .24, 10, 1, true).rotateZ(-Math.PI / 2), lam(i % 2 ? '#fffaf0' : '#e34a3a')); c.position.x = .14 + i * .23; bir.add(c); } g.add(mastro, bir);
+  const mastro = new THREE.Mesh(new THREE.CylinderGeometry(.025, .025, 1.1, 6), lam('#f4f0e4')); mastro.position.set(0, 2.9, -4.75); const bir = new THREE.Group(); bir.position.set(0, 3.38, -4.75); for (let i = 0; i < 4; i++) { const c = new THREE.Mesh(new THREE.CylinderGeometry(.1 - i * .018, .118 - i * .018, .24, 10, 1, true).rotateZ(-Math.PI / 2), lam(i % 2 ? '#fffaf0' : '#e34a3a')); c.position.x = .14 + i * .23; bir.add(c); } if (!dados.semRede) g.add(mastro, bir);
   /* pegadas: as últimas 240 ficam marcadas na areia */
   const N = 240, geo = new THREE.CircleGeometry(1, 10).rotateX(-Math.PI / 2), im = new THREE.InstancedMesh(geo, new THREE.MeshBasicMaterial({ color: '#a97f48', transparent: true, opacity: .34, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1 }), N), o = new THREE.Object3D(); o.scale.setScalar(0); o.updateMatrix(); for (let i = 0; i < N; i++) im.setMatrixAt(i, o.matrix); im.frustumCulled = false; g.add(im); let k = 0; const ult = new Map();
   const marca = (x, z, r, a, b) => { o.position.set(x, .012, z); o.rotation.y = r; o.scale.set(a, 1, b); o.updateMatrix(); im.setMatrixAt(k++ % N, o.matrix); im.instanceMatrix.needsUpdate = true; };
@@ -49,6 +49,6 @@ function praia(g, dados) {
 }
 
 export function enfeita(mapa, cena) {
-  const g = new THREE.Group(), d = { g }; cena.add(g); const anima = mapa.natal ? natal(g, mapa) : mapa.areia ? praia(g, d) : () => {};
+  const g = new THREE.Group(), d = { g, semRede: mapa.semRede }; cena.add(g); const anima = mapa.natal ? natal(g, mapa) : mapa.areia ? praia(g, d) : () => {};
   d.anima = anima; d.fim = () => { g.traverse(o => { o.geometry?.dispose?.(); if (o.material) o.material.dispose(); o.dispose?.(); }); g.removeFromParent(); }; return d;
 }

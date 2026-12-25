@@ -35,7 +35,7 @@ class Sala {
   }
   abre(g) { const v = Array.from({ length: VAGAS }, (_, i) => this.gente.find(q => q.assento === i)?.nome || null); manda(g.ws, { t: 'comeca', cfg: this.cfg, ids: this.rodada.ids, nomes: v, assento: g.assento, e: this.antes, s: this.rodada.numeros() }); }
   passo() {
-    const r = this.rodada; r.passo(REGRAS.passo); if (++this.quadros % REGRAS.envio && !r.fim) return; const e = r.estado(), m = { t: 'e', v: r.vistos(), d: diferenca(this.antes, e) }; if (r.eventos.length) { m.a = r.eventos; r.eventos = []; } if (this.quadros % 60 === 0 || m.a?.some(a => ['gol', 'ponto', 'intervalo', 'fim'].includes(a[0]))) m.s = r.numeros(); this.antes = e; this.todos(m);
+    const r = this.rodada; r.passo(REGRAS.passo); if (++this.quadros % REGRAS.envio && !r.fim) return; const e = r.estado(), m = { t: 'e', v: r.vistos(), d: diferenca(this.antes, e) }; if (r.eventos.length) { m.a = r.eventos; r.eventos = []; } if (this.quadros % 60 === 0 || m.a?.some(a => ['gol', 'ponto', 'intervalo', 'bateu', 'fim'].includes(a[0]))) m.s = r.numeros(); this.antes = e; this.todos(m);
     if (r.fim) { this.rodada = null; this.gente = this.gente.filter(g => g.ws); for (const g of this.gente) g.pronto = false; this.mexeu = Date.now(); this.avisa(); }
   }
 }

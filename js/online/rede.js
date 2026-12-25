@@ -2,7 +2,7 @@
    O servidor manda no jogo. Para o seu craque responder na hora, a mesma partida roda aqui adiantada:
    quando chega a verdade do servidor, ela entra, os seus comandos que ele ainda não viu são refeitos por cima,
    e a diferença some aos poucos na imagem. */
-import { poe, soma, estica, apertaComando, abreComando, soSegura, DRIBLES } from './estado.js';
+import { poe, soma, estica, apertaComando, abreComando, soSegura, driblesDe } from './estado.js';
 import { endereco } from './endereco.js';
 
 const PASSO = 1 / 60, MEUS = new Set(['chute', 'passe', 'comeco', 'bote', 'bicicleta', 'manchete', 'levanta', 'graca', 'cortada', 'saque', 'mergulha']), SO_AQUI = new Set(['aviso', 'modoSaque']);
@@ -46,7 +46,7 @@ export class Rede {
 /* a partida que roda aqui, adiantada em relação à do servidor */
 export class Espelho {
   constructor(rede, p, jogo, eu, estado, ev) {
-    this.rede = rede; this.p = p; this.jogo = jogo; this.eu = eu; this.D = DRIBLES[jogo]; this.base = estado; this.chegou = []; this.n = 0; this.pend = []; this.saindo = []; this.ev = ev; this.feitos = new Map(); this.fora = false; this.ultima = performance.now();
+    this.rede = rede; this.p = p; this.jogo = jogo; this.eu = eu; this.D = driblesDe(jogo); this.base = estado; this.chegou = []; this.n = 0; this.pend = []; this.saindo = []; this.ev = ev; this.feitos = new Map(); this.fora = false; this.ultima = performance.now();
     this.d = p.js.map(() => [0, 0, 0]); this.db = [0, 0, 0]; p.ev = (e, d) => { if (!this.aoVivo) return; const meu = d?.p === p.js[eu] || SO_AQUI.has(e); if (meu && (MEUS.has(e) || SO_AQUI.has(e))) { if (MEUS.has(e)) this.feitos.set(e, performance.now()); ev(e, d); } }; poe(p, jogo, estado);
   }
   chega(m) { this.chegou.push(m); this.ultima = performance.now(); if (this.chegou.length > 600) this.chegou.shift(); }
