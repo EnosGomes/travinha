@@ -1,37 +1,55 @@
-/* SOM: tudo feito na hora, sem arquivos. pan de -1 (esquerda) a 1 (direita). */
-let ac, saida, ruido, mudo = false;
+/* SOM: três canais (música, efeitos e torcida), cada um com volume e liga/desliga.
+   Os arquivos ficam em sons/ e a origem de cada um está em sons/CREDITOS.txt. pan vai de -1 (esquerda) a 1 (direita). */
+const PASTA = new URL('../sons/', import.meta.url), CANAIS = ['musica', 'efeitos', 'torcida'];
+const VARIOS = { chute: 3, toque: 3, quica: 3, gol: 3 }, FIXOS = ['trave', 'quina', 'areia', 'cortada', 'rede', 'cai', 'clique', 'arrasta', 'vento', 'latido', 'apito1', 'apito2', 'apitofim', 'torcidagol', 'torcidaponto', 'torcidauh', 'torcidaeita'];
+/* quanto dura cada volta antes de emendar no começo */
+const VOLTA = { musicarua: 40, musicaareia: 51.8918820861678, musicanoite: 51.42857142857143, torcidafundo: 24 };
+let ac = null, geral, canal = {}, abafa, guardados = {}, tocando = {}, quer = { musica: null, fundo: 0 }, mesa = { musica: [true, 45], efeitos: [true, 80], torcida: [true, 70] };
+const busca = n => guardados[n] ||= fetch(new URL(n + '.mp3', PASTA)).then(r => { if (!r.ok) throw r.status; return r.arrayBuffer(); }).then(b => ac.decodeAudioData(b)).catch(() => { delete guardados[n]; return null; });
+const ganho = c => { const [liga, v] = mesa[c]; return liga ? (v / 100) ** 1.6 * 1.25 : 0; };
+function regula() { if (!ac) return; for (const c of CANAIS) canal[c].gain.setTargetAtTime(ganho(c), ac.currentTime, .04); }
+function toca(n, vol = 1, pan = 0, c = 'efeitos', vel = 1, em = 0) {
+  if (!ac || !mesa[c][0]) return; const nome = VARIOS[n] ? n + (1 + Math.floor(Math.random() * VARIOS[n])) : n, pedido = ac.currentTime;
+  busca(nome).then(b => { if (!b || ac.currentTime - pedido > .6) return; const s = ac.createBufferSource(), g = ac.createGain(), p = ac.createStereoPanner(); s.buffer = b; s.playbackRate.value = vel; g.gain.value = vol; p.pan.value = Math.max(-1, Math.min(1, pan)); s.connect(g).connect(p).connect(canal[c]); s.start(ac.currentTime + em); });
+}
+/* som que não acaba. O arquivo repete o começo no fim, então a emenda não aparece */
+function volta(k, nome, vol, saida) {
+  const t = tocando[k]; if (t?.nome === nome) { t?.g?.gain.setTargetAtTime(vol, ac.currentTime, .5); return; } if (t) { t.nome = null; t.g?.gain.setTargetAtTime(0, ac.currentTime, .3); t.s?.stop(ac.currentTime + 1.5); } tocando[k] = null; if (!nome) return; const eu = tocando[k] = { nome };
+  busca(nome).then(b => { if (!b || tocando[k] !== eu) { if (tocando[k] === eu) tocando[k] = null; return; } const s = eu.s = ac.createBufferSource(), g = eu.g = ac.createGain(); s.buffer = b; s.loop = true; s.loopStart = .5; s.loopEnd = .5 + VOLTA[nome]; g.gain.value = 0; g.gain.setTargetAtTime(vol, ac.currentTime, .6); s.connect(g).connect(saida); s.start(); });
+}
+function segue() { if (!ac) return; volta('musica', mesa.musica[0] ? quer.musica : null, .8, abafa); volta('fundo', quer.fundo && mesa.torcida[0] ? 'torcidafundo' : null, quer.fundo || 0, canal.torcida); }
+const anda = f => .94 + Math.random() * .12 * f; /* nenhuma batida sai igual à outra */
+
 export const som = {
-  liga() { if (ac) { ac.resume?.(); return; } try { ac = new (window.AudioContext || window.webkitAudioContext)(); saida = ac.createGain(); saida.gain.value = mudo ? 0 : .7; saida.connect(ac.destination); ruido = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = ruido.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; } catch { ac = null; } },
-  mudo(v) { mudo = v; if (ac) saida.gain.value = v ? 0 : .7; },
-  nota(f0, f1, dur, vol = .2, tipo = 'sine', pan = 0, em = 0) { if (!ac) return; const t = ac.currentTime + em, o = ac.createOscillator(), g = ac.createGain(), p = ac.createStereoPanner(); o.type = tipo; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur); g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(vol, t + .012); g.gain.exponentialRampToValueAtTime(.0001, t + dur); p.pan.value = pan; o.connect(g).connect(p).connect(saida); o.start(t); o.stop(t + dur + .02); },
-  chiado(freq, dur, vol, pan = 0, em = 0) { if (!ac) return; const t = ac.currentTime + em, s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(), p = ac.createStereoPanner(); s.buffer = ruido; f.type = 'bandpass'; f.frequency.value = freq; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur); p.pan.value = pan; s.connect(f).connect(g).connect(p).connect(saida); s.start(t, Math.random() * .7); s.stop(t + dur); },
-  passo(vol, pan) { this.chiado(300 + Math.random() * 150, .08, vol, pan); },
-  risada(vol, pan) { const b = 620 + Math.random() * 260; for (let i = 0; i < 4; i++) this.nota(b * (1.15 - i * .06), b * .85, .1, vol, 'triangle', pan, i * .12); },
-  latido(vol, pan) { for (const e of [0, .22]) { this.nota(420, 170, .12, vol, 'sawtooth', pan, e); this.chiado(900, .1, vol, pan, e); } },
-  pulo() { this.nota(240, 470, .16, .13, 'triangle'); },
-  cai(f) { this.chiado(190, .14, .25 + f * .3, 0); this.nota(130, 60, .1, .1 + f * .25); },
-  porta(abre, vol = .3, pan = 0) { this.nota(abre ? 180 : 260, abre ? 330 : 150, .22, vol * .35, 'sawtooth', pan); this.chiado(abre ? 700 : 260, .12, vol, pan, abre ? .05 : .2); },
-  galinha(vol, pan) { for (let i = 0; i < 3; i++) this.nota(620 + i * 90, 480, .09, vol, 'square', pan, .1 + i * .13); },
-  vento() { this.chiado(1500, .16, .18); this.nota(500, 190, .15, .05); },
-  plaft(pan = 0) { this.chiado(2400, .09, .7, pan); this.chiado(700, .14, .5, pan, .02); this.nota(700, 1100, .12, .14, 'triangle', pan, .08); },
-  folha(pan = 0) { for (let i = 0; i < 4; i++) this.chiado(2600 + i * 400, .09, .25, pan, i * .06); },
-  conta(n) { this.nota(n === 1 ? 660 : 440, n === 1 ? 660 : 440, .14, .16, 'triangle'); },
-  viu() { this.nota(520, 1040, .13, .2, 'square'); this.nota(1040, 1040, .16, .14, 'square', 0, .13); },
-  bate() { this.nota(190, 80, .14, .5); this.nota(190, 80, .14, .5, 'sine', 0, .16); this.nota(240, 80, .2, .6, 'sine', 0, .32); [523, 659, 784].forEach((f, i) => this.nota(f, f, .2, .14, 'triangle', 0, .42 + i * .09)); },
-  salvou() { [784, 587, 440].forEach((f, i) => this.nota(f, f * .97, .18, .16, 'triangle', 0, i * .13)); },
-  ganhou() { [523, 659, 784, 1047, 784, 1047].forEach((f, i) => this.nota(f, f, .24, .17, 'triangle', 0, i * .14)); },
+  liga() {
+    if (ac) { if (ac.state === 'suspended') ac.resume(); return; }
+    try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch { ac = null; return; }
+    geral = ac.createDynamicsCompressor(); geral.threshold.value = -14; geral.ratio.value = 4; geral.connect(ac.destination); for (const c of CANAIS) { canal[c] = ac.createGain(); canal[c].gain.value = ganho(c); canal[c].connect(geral); } abafa = ac.createGain(); abafa.connect(canal.musica);
+    for (const n of FIXOS) busca(n); for (const n in VARIOS) for (let i = 1; i <= VARIOS[n]; i++) busca(n + i); segue();
+  },
+  mesa(m) { mesa = m; regula(); segue(); },
+  musica(n) { quer.musica = n && 'musica' + n; segue(); },
+  fundo(v) { quer.fundo = v; segue(); },
+  prova(c) { if (c === 'efeitos') toca('chute', .8); else if (c === 'torcida') toca('torcidaponto', .7, 0, 'torcida'); },
+  clique() { toca('clique', .5, 0, 'efeitos', anda(1)); },
   /* bola */
-  chute(f = .5, pan = 0) { this.nota(210 + f * 60, 70, .12, .3 + f * .35, 'sine', pan); this.chiado(900 + f * 900, .06, .2 + f * .3, pan); },
-  toque(pan = 0) { this.nota(190, 110, .06, .12, 'sine', pan); },
-  quica(f, pan = 0) { this.nota(170, 90, .08, Math.min(.35, f * .05), 'sine', pan); },
-  quina(pan = 0) { this.nota(330, 150, .09, .4, 'triangle', pan); this.chiado(1800, .05, .4, pan); },
-  trave(pan = 0) { this.nota(880, 820, .5, .3, 'triangle', pan); this.nota(1330, 1290, .35, .14, 'sine', pan); this.chiado(1200, .06, .5, pan); },
-  /* caixinha de música: o comecinho de Noite Feliz (melodia de 1818) */
-  noiteFeliz() { const q = .36; for (const [f, em, d] of [[392, 0, 1.5], [440, 1.5, .5], [392, 2, 1], [330, 3, 2.6], [392, 6, 1.5], [440, 7.5, .5], [392, 8, 1], [330, 9, 2.6]]) { this.nota(f * 2, f * 2, d * q + .5, .075, 'sine', 0, em * q); this.nota(f * 4, f * 4, d * q + .2, .022, 'sine', .2, em * q); } },
-  sinos() { [1047, 1319, 1568, 2093].forEach((f, i) => { this.nota(f, f, .7, .06, 'sine', i * .3 - .45, .25 + i * .11); this.nota(f * 2.76, f * 2.76, .3, .014, 'sine', 0, .25 + i * .11); }); },
-  apito(n = 1) { for (let i = 0; i < n; i++) { const e = i * .28, d = i === n - 1 ? .5 : .18; this.nota(2350, 2300, d, .1, 'square', 0, e); this.nota(2480, 2420, d, .08, 'square', 0, e); } },
-  torcida(f = 1) { for (let i = 0; i < 7; i++) { this.chiado(600 + Math.random() * 900, .5 + Math.random() * .7, .16 * f, Math.random() * 1.4 - .7, i * .09); this.nota(330 + Math.random() * 260, 420 + Math.random() * 200, .5, .035 * f, 'sawtooth', Math.random() * 1.4 - .7, i * .07); } },
-  eita() { for (let i = 0; i < 4; i++) this.nota(300 + i * 45, 520 + i * 40, .32, .06, 'sawtooth', i * .4 - .6, i * .03); },
-  uuh() { for (let i = 0; i < 4; i++) this.nota(430 + i * 40, 210 + i * 25, .55, .06, 'sawtooth', i * .4 - .6, i * .03); },
-  mae() { this.nota(700, 880, .3, .16, 'triangle'); this.nota(880, 560, .6, .16, 'triangle', 0, .32); }
+  chute(f = .5, pan = 0) { toca('chute', .35 + f * .75, pan, 'efeitos', anda(1) * (1.12 - f * .16)); },
+  toque(pan = 0) { toca('toque', .45, pan, 'efeitos', anda(1)); },
+  quica(f, pan = 0) { toca('quica', Math.min(.8, .08 + f * .075), pan, 'efeitos', anda(1)); },
+  cortada(f, pan = 0) { toca('cortada', .6 + f * .5, pan, 'efeitos', anda(1)); },
+  quina(pan = 0) { toca('quina', .8, pan, 'efeitos', anda(1)); },
+  trave(pan = 0) { toca('trave', 1, pan); },
+  rede() { toca('rede', .8); },
+  areia(v, pan = 0) { toca('areia', v, pan, 'efeitos', anda(1)); },
+  arrasta(pan = 0) { toca('arrasta', .5, pan, 'efeitos', anda(2)); },
+  cai(f) { toca('cai', .4 + f * .5); },
+  vento() { toca('vento', .7, 0, 'efeitos', anda(1)); },
+  latido(pan = 0) { toca('latido', .7, pan); },
+  apito(n = 1) { toca(n > 1 ? 'apito2' : 'apito1', .5); },
+  apitoFinal() { toca('apitofim', .65); },
+  /* torcida e narrador */
+  gol(nosso) { toca('torcidagol', nosso ? 1 : .5, 0, 'torcida'); toca('gol', 1, 0, 'torcida', .98 + Math.random() * .05, .25); if (abafa) { const t = ac.currentTime; abafa.gain.cancelScheduledValues(t); abafa.gain.setTargetAtTime(.25, t, .1); abafa.gain.setTargetAtTime(1, t + 4.5, .8); } },
+  ponto(nosso) { toca('torcidaponto', nosso ? .9 : .4, 0, 'torcida', anda(1)); },
+  eita() { toca('torcidaeita', .75, 0, 'torcida', anda(1)); },
+  uuh() { toca('torcidauh', .85, 0, 'torcida', anda(1)); }
 };

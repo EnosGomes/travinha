@@ -1,8 +1,15 @@
-# Configuração do Render: site estático, sem etapa de compilação.
-# O comando só junta os arquivos do jogo na pasta que vai para o ar.
+# Configuração do Render para quem usa New > Blueprint: o site e o servidor das salas online.
 services:
   - type: web
     name: bola-na-rua
     runtime: static
-    buildCommand: rm -rf publico && mkdir publico && cp -r index.html css js fontes publico/
+    buildCommand: rm -rf publico && mkdir publico && cp -r index.html css js fontes sons publico/
     staticPublishPath: ./publico
+  - type: web
+    name: travinha-online
+    runtime: node
+    region: virginia
+    plan: free
+    buildCommand: npm install --prefix servidor
+    startCommand: node servidor/servidor.js
+    healthCheckPath: /saude

@@ -15,11 +15,14 @@
 <div id="jogando" hidden>
   <div id="claro" aria-hidden="true"></div>
   <div id="placarBox"><div id="time0"><span id="nomeTime0"></span><b id="gols0">0</b></div><div id="meio"><span id="relogio">5:00</span><span id="tempoN">1º tempo</span></div><div id="time1"><span id="nomeTime1"></span><b id="gols1">0</b></div></div>
+  <p id="sinal" hidden></p>
   <button id="trocaCam" type="button" aria-label="Mudar a câmera"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h11v9H3zM14 11l7-3v9l-7-3"/></svg></button>
   <button id="pausar" type="button" aria-label="Pausar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14M17 5v14"/></svg></button>
   <div id="nomes" aria-hidden="true"></div><div id="carga" aria-hidden="true" hidden><i></i></div>
   <b id="piu" aria-hidden="true" hidden></b><p id="fala" role="status"></p>
   <p id="modoSaque" class="soV">Saque: <b>viagem</b></p>
+  <p id="licao" hidden><b></b><span></span><kbd></kbd></p>
+  <p id="semRede" role="status" hidden>A conexão caiu. Voltando...</p>
   <ul id="legenda" aria-label="Botões"></ul>
   <div id="dribles" role="group" aria-label="Dribles"></div>
   <button id="bPasse" type="button" tabindex="-1"><span>Passe</span></button><button id="bChute" type="button" tabindex="-1"><span>Chute</span></button>
@@ -29,6 +32,7 @@
 <section id="inicio" hidden aria-labelledby="tInicio">
   <button id="continuar" type="button" hidden><b>Continuar</b><span id="continuarQual"></span></button>
   <h1 id="tInicio">Qual vai ser hoje?</h1>
+  <button id="jOnline" type="button"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="44" fill="#fff6e2"/><path d="M16 60h88M60 16c-30 26-30 62 0 88M60 16c30 26 30 62 0 88M24 36q36 17 72 0M24 84q36-17 72 0" fill="none" stroke="#2b1b3d" stroke-width="4.500"/></svg><b>Modo online</b><span>Crie uma sala ou entre na de um amigo. Vale para os dois jogos.</span></button>
   <button id="jTravinha" type="button"><svg viewBox="0 0 120 120" aria-hidden="true"><path d="M18 96V34h84v62" fill="none" stroke="#fff6e2" stroke-width="9" stroke-linejoin="round"/><path d="M32 38v52M46 38v52M60 38v52M74 38v52M88 38v52M22 50h76M22 64h76M22 78h76" stroke="#fff6e2" stroke-width="1.6" opacity=".7"/><path d="M4 98h112v14H4z" fill="#ffc93c"/><circle cx="62" cy="78" r="20" fill="#fff"/><path d="m62 68 9 7-3 11H56l-3-11z" fill="#2b1b3d"/><path d="M62 58v10M81 72l-10 3M74 95l-6-9M50 95l6-9M43 72l10 3" stroke="#2b1b3d" stroke-width="3"/></svg><b>Travinha</b><span>Futebol de rua, 2 contra 2, gol pequeno. A calçada também joga.</span></button>
   <button id="jVolei" type="button"><svg viewBox="0 0 120 120" aria-hidden="true"><path d="M14 30v82M106 30v82" stroke="#7b5535" stroke-width="8" stroke-linecap="round"/><path d="M14 50h92v28H14z" fill="#fff6e2"/><path d="M26 50v28M38 50v28M50 50v28M62 50v28M74 50v28M86 50v28M98 50v28M14 59h92M14 68h92" stroke="#2b1b3d" stroke-width="1.6"/><circle cx="66" cy="28" r="21" fill="#1f5fd0"/><path d="M66 28q-18-3-19-10M66 28q12-12 6-21M66 28q6 14 19 10" fill="none" stroke="#fff6e2" stroke-width="5"/></svg><b>Vôlei de rua</b><span>2 contra 2 no asfalto. Manchete, levanta e corta por cima da rede.</span></button>
   <button id="maisJogos" type="button" onclick="location.href='https://enosgomes.github.io/tito-games/'">Mais jogos</button>
@@ -38,6 +42,8 @@
 <section id="menu" hidden aria-labelledby="titulo">
   <h1 id="titulo">Travinha</h1>
   <p id="resumo">Dois tempos de 5 minutos. Quem ganha fica na rua.</p>
+  <p class="rot" id="rotTipo">Modo</p><div id="tipos" role="group" aria-labelledby="rotTipo"></div>
+  <p class="rot" id="rotAparelho">Jogar com</p><div id="aparelhos" role="group" aria-labelledby="rotAparelho"></div><p id="avisoAparelho" class="dica" role="status" hidden></p>
   <p class="rot" id="rotCor">Cor da sua dupla</p><div id="cores" role="group" aria-labelledby="rotCor"></div>
   <p class="rot" id="rotComando">Você controla</p><div id="comandos" role="group" aria-labelledby="rotComando"></div>
   <p class="rot" id="rotVisao">Câmera</p><div id="visoes" role="group" aria-labelledby="rotVisao"></div>
@@ -45,7 +51,8 @@
   <p class="rot" id="rotNivel">Dificuldade</p><div id="niveis" role="group" aria-labelledby="rotNivel"></div>
   <button id="jogar" class="forte" type="button">Escolher mapa</button>
   <button id="menuBotoes" class="solto" type="button">O que cada botão faz</button>
-  <button id="voltarInicio" class="solto" type="button">Outra brincadeira</button>
+  <button id="menuSom" class="solto" type="button">Som</button>
+  <button id="voltarInicio" class="solto" type="button">Voltar ao menu inicial</button>
   <details><summary>Como se joga</summary>
     <ul class="soV">
       <li><b>Saque:</b> segure para dar força e solte na faixa verde. A direção escolhe o canto. O padrão é o <b>viagem</b>, com salto e força. O outro modo é o <b>copinho</b>, por baixo: alto, lento e seguro. O estilo escolhido fica sempre escrito no canto da tela.</li>
@@ -72,7 +79,8 @@
       <li><b>Chute rasteiro:</b> segure RB, R1 ou Q junto com o chute. A bola vai no chão com qualquer força.</li>
       <li><b>Sem a bola:</b> chute vira bote. Controlando a dupla, você também troca de jogador. Bote na hora do drible deixa você no chão.</li>
       <li><b>Só o meu craque:</b> o parceiro joga sozinho. Com a bola no pé dele, aperte passe para pedir.</li>
-      <li><b>Câmera:</b> por trás do ataque ou de lado, como na TV. Mude quando quiser no botão da câmera, na pausa ou na tecla V. Para girar, inclinar ou afastar, abra Pausa e Ajustar câmera.</li>
+      <li><b>Câmera:</b> por trás do ataque ou de lado, como na TV. Mude quando quiser no botão da câmera, na pausa ou na tecla V. Segure Tab para ver os times e os números do jogo. Para girar, inclinar ou afastar, abra Pausa e Ajustar câmera.</li>
+      <li><b>Correr cansa:</b> segure Shift para correr. A barrinha embaixo do craque mostra o fôlego. Se ela zerar, ele só anda até respirar um pouco.</li>
       <li><b>Área de giz:</b> quem ataca não entra. Quem defende só entra para buscar a bola.</li>
     </ul>
     <p class="cel"><b>Celular:</b> polegar esquerdo anda, e corre quando você empurra até o fim.</p>
@@ -92,8 +100,9 @@
   <div class="vai"><button id="voltarMenu" type="button">Voltar</button><button id="vaiJogo" class="forte" type="button">Escolher parceiro</button></div>
 </section>
 
-<section id="pausa" class="cartaz" hidden aria-labelledby="tp"><h2 id="tp">Pausado</h2><button id="voltar" class="forte" type="button">Continuar</button><button id="reiniciar" type="button">Recomeçar</button><button id="verBotoes" type="button">O que cada botão faz</button><button id="abreAjuste" type="button">Ajustar câmera</button><button id="mudaComando" type="button">Você controla</button><button id="som" type="button">Desligar som</button><button id="sair" type="button">Outra brincadeira</button></section>
+<section id="pausa" class="cartaz" hidden aria-labelledby="tp"><h2 id="tp">Pausado</h2><p id="pausaOn" hidden>A partida continua. Enquanto este menu está aberto, a máquina joga por você.</p><button id="voltar" class="forte" type="button">Continuar</button><button id="reiniciar" type="button">Recomeçar</button><button id="verBotoes" type="button">O que cada botão faz</button><button id="abreAjuste" type="button">Ajustar câmera</button><button id="mudaComando" type="button">Você controla</button><button id="som" type="button">Som</button><button id="sair" type="button">Voltar ao menu inicial</button></section>
 <section id="controle" class="cartaz" hidden aria-labelledby="tCont"><h2 id="tCont">Você controla</h2>
+  <p class="rot" id="rAparelho">Jogar com</p><div id="cAparelho" class="par" role="group" aria-labelledby="rAparelho"></div>
   <p class="rot" id="rQuem">Jogadores</p><div id="cQuem" class="par" role="group" aria-labelledby="rQuem"></div>
   <p class="rot soV" id="rToque">Toque automático</p><p class="soV dica">Se você não apertar nada, ele toca na bola que chegar perto.</p><div id="cToque" class="par soV" role="group" aria-labelledby="rToque"></div>
   <p class="rot soV" id="rRede">Correr para a rede</p><p class="soV dica">Na bola levantada, ele corre sozinho para a posição de ataque.</p><div id="cRede" class="par soV" role="group" aria-labelledby="rRede"></div>
@@ -106,8 +115,35 @@
   <div class="vai"><button id="voltaPausa" type="button">Voltar</button><button id="zeraAjuste" type="button">Padrão</button><button id="fechaAjuste" class="forte" type="button">Jogar</button></div>
 </section>
 <section id="botoes" class="cartaz" hidden aria-labelledby="tBot"><h2 id="tBot">O que cada botão faz</h2><table id="tabBotoes"></table><p class="cel">No celular, os botões da tela mudam de nome conforme o lance.</p><button id="fechaBotoes" class="forte" type="button">Voltar</button></section>
-<section id="intervalo" class="cartaz" hidden aria-labelledby="tInt"><h2 id="tInt">Intervalo</h2><div id="intPlacar" class="placarao"></div><ul id="intLista" class="lances"></ul><button id="segundo" class="forte" type="button">Segundo tempo</button></section>
-<section id="fim" class="cartaz" hidden aria-labelledby="fimTitulo"><h2 id="fimTitulo"></h2><p id="fimTexto"></p><div id="fimPlacar" class="placarao"></div><ul id="fimLista" class="lances"></ul><p id="recorde"></p><button id="deNovo" class="forte" type="button">Revanche</button><button id="trocar" type="button">Trocar mapa ou craque</button><button id="fimInicio" type="button">Outra brincadeira</button><button type="button" onclick="location.href='https://enosgomes.github.io/tito-games/'">Mais jogos no Tito Games</button></section>
+<section id="intervalo" class="cartaz" hidden aria-labelledby="tInt"><h2 id="tInt">Intervalo</h2><div id="intPlacar" class="placarao"></div><ul id="intLista" class="lances"></ul><p id="intEspera" hidden>A partida continua sozinha em instantes.</p><button id="segundo" class="forte" type="button">Segundo tempo</button></section>
+<section id="fim" class="cartaz" hidden aria-labelledby="fimTitulo"><h2 id="fimTitulo"></h2><p id="fimTexto"></p><div id="fimPlacar" class="placarao"></div><ul id="fimLista" class="lances"></ul><p id="recorde"></p><button id="deNovo" class="forte" type="button">Revanche</button><button id="trocar" type="button">Trocar mapa ou craque</button><button id="fimInicio" type="button">Voltar ao menu inicial</button><button type="button" onclick="location.href='https://enosgomes.github.io/tito-games/'">Mais jogos no Tito Games</button></section>
+<section id="sons" class="cartaz" hidden aria-labelledby="tSom"><h2 id="tSom">Som</h2>
+  <div id="mesa"></div><button id="fechaSom" class="forte" type="button">Voltar</button></section>
+<section id="desligou" class="cartaz" hidden aria-labelledby="tDes"><h2 id="tDes"></h2><p id="desTexto" role="status"></p><button id="desVolta" class="forte" type="button">Continuar</button><button id="desTroca" type="button"></button></section>
+<section id="online" class="cartaz" hidden aria-labelledby="tOn"><h2 id="tOn">Modo online</h2>
+  <label class="campo" for="onNome">Seu nome<input id="onNome" type="text" maxlength="14" autocomplete="nickname" spellcheck="false"></label>
+  <p class="estado" id="onEstado" role="status"></p>
+  <button id="onCriar" class="forte" type="button">Criar sala</button><button id="onEntrar" class="forte" type="button">Entrar em sala</button><button id="onVolta" type="button">Voltar ao menu inicial</button></section>
+<section id="salaCria" class="cartaz larga" hidden aria-labelledby="tCria"><h2 id="tCria">Criar sala</h2>
+  <p class="rot" id="rsJogo">Jogo</p><div id="sJogo" class="par" role="group" aria-labelledby="rsJogo"></div>
+  <p class="rot" id="rsMapa">Mapa</p><div id="sMapa" class="par tres" role="group" aria-labelledby="rsMapa"></div>
+  <p class="rot" id="rsTempo">Partida</p><div id="sTempo" class="par tres" role="group" aria-labelledby="rsTempo"></div>
+  <p class="rot" id="rsNivel">Máquina nas vagas vazias</p><div id="sNivel" class="par tres" role="group" aria-labelledby="rsNivel"></div>
+  <p class="rot" id="rsTipo">Quem pode entrar</p><div id="sTipo" class="par" role="group" aria-labelledby="rsTipo"></div>
+  <label class="campo" for="sSenha" id="cSenha">Senha da sala<input id="sSenha" type="text" maxlength="20" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="3 letras ou números, no mínimo"></label>
+  <p class="estado" id="criaEstado" role="status"></p>
+  <div class="vai"><button id="criaVolta" type="button">Voltar</button><button id="criaVai" class="forte" type="button">Criar sala</button></div></section>
+<section id="salaEntra" class="cartaz larga" hidden aria-labelledby="tEntra"><h2 id="tEntra">Entrar em sala</h2>
+  <ul id="salas"></ul>
+  <div class="lado"><label class="campo" for="eCodigo">Código<input id="eCodigo" type="text" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false"></label><label class="campo" for="eSenha">Senha, se tiver<input id="eSenha" type="text" maxlength="20" autocomplete="off" autocapitalize="none" spellcheck="false"></label></div>
+  <p class="estado" id="entraEstado" role="status"></p>
+  <div class="vai"><button id="entraVolta" type="button">Voltar</button><button id="entraVai" class="forte" type="button">Entrar</button></div></section>
+<section id="sala" class="cartaz larga" hidden aria-labelledby="tSala"><div id="salaTopo"><h2 id="tSala"></h2><span id="salaSinal"></span></div>
+  <p id="salaRegras"></p><div id="salaTimes"></div>
+  <p class="rot" id="rsCraque">Seu craque</p><div id="salaRostos" role="group" aria-labelledby="rsCraque"></div>
+  <p class="estado" id="salaEstado" role="status"></p>
+  <button id="salaPronto" class="forte" type="button"></button><button id="salaComeca" class="forte" type="button">Começar partida</button><button id="salaSai" type="button">Sair da sala</button></section>
+<section id="info" hidden aria-label="Informações da partida"><div id="infoPlacar" class="placarao"></div><div id="infoTimes"></div><ul id="infoLista" class="lances"></ul><p id="infoPe"></p></section>
 <noscript><p>Ative o JavaScript do navegador para jogar.</p></noscript>
 <script type="module">
 import('./js/jogo.js').catch(e => { console.error(e); const c = document.getElementById('carregando'); if (c) c.textContent = 'O 3D não abriu neste aparelho. Atualize o navegador ou tente em outro.'; });

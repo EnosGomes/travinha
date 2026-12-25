@@ -1,0 +1,16 @@
+De onde vieram os sons do Bola na Rua. Tudo aqui pode ser usado de graça, sem pedir licença.
+
+chute, toque, quica, passo, trave, quina, areia, cortada, rede, cai, clique, arrasta
+  Batidas gravadas do pacote "Impact Sounds", de Kenney (kenney.nl), licença CC0, misturadas para o jogo.
+latido
+  Coleção CC0-Public-Domain-Sounds (lavender.pet), pacote 80 CC0 creature SFX, licença CC0.
+torcida (gol, ponto, uh, eita e fundo)
+  Gravações de aplauso e de estádio do soundkit (soundza), licença CC0, somadas a um coro montado com a voz abaixo.
+gol1, gol2, gol3
+  Voz sintética em português "faber", do projeto Piper, treinada com gravações CC0.
+apito e vento
+  Feitos para o jogo.
+musicarua e musicaareia
+  Compostas para o jogo. Surdo e bongô gravados: VCSL (Sam Gossner), licença CC0.
+musicanoite
+  "Noite Feliz", melodia de Franz Gruber (1818), em domínio público. Arranjo feito para o jogo.
