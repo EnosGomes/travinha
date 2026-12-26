@@ -5,10 +5,10 @@ Cinco jogos de rua e de praia em 3D, em português, que rodam no navegador, semp
 - **Travinha:** futebol com gol pequeno na rua, em dois tempos de 5 minutos.
 - **Travão:** um gol de estádio (7,32 x 2,44) com um goleiro só. Os dois times atacam o mesmo gol e precisam sair com a bola de trás da linha.
 - **Futebol de areia:** dois goleiros, lateral, escanteio, falta sem barreira, pênalti, três períodos, prorrogação e disputa de pênaltis.
-- **Vôlei:** saque viagem ou copinho, toque, manchete, cortada, bloqueio e peixinho, em 1 set ou melhor de 3.
+- **Vôlei:** saque viagem ou copinho, toque, manchete, cortada, largada, bloqueio e peixinho, em 1 set ou melhor de 3.
 - **Futevôlei:** pé, coxa, peito e cabeça, com shark attack. Sets de 18 pontos.
 
-Todos têm partida contra a máquina, treino (sozinho ou em dupla) e modo online com salas. Nos jogos de bola no pé, dá para escolher o modo simples (só passe e chute) ou completo (bicicleta e sete dribles).
+Todos têm partida contra a máquina, treino (sozinho ou em dupla) e modo online com salas. Nos jogos de bola no pé, dá para escolher o modo simples (só passe e chute) ou completo (bicicleta e sete dribles). No vôlei e no futevôlei, o simples é só saque, toque e ataque.
 
 ## Mapas
 
@@ -65,9 +65,9 @@ O `render.yaml` traz a mesma configuração, para quem preferir New > Blueprint.
 - Cada pessoa avisa que está pronta. Com pelo menos 2 pessoas e todo mundo pronto, o anfitrião pode começar.
 - As vagas vazias ficam com a máquina.
 - Se o anfitrião sai, a segunda pessoa que entrou assume.
-- Quem cai no meio da partida é substituído pela máquina e pode voltar para a mesma vaga.
-- Se todo mundo cair, a sala se encerra depois de 30 segundos.
-- O sinal tem três traços: verde até 130 ms, amarelo até 250 ms, vermelho acima disso.
+- Quem troca de aba, fecha a página ou cai sem querer pausa a partida para todos por até 1 minuto. O anfitrião pode seguir sem esperar. Passado 1 minuto, a máquina fica com a vaga; se não sobrou ninguém, a sala se encerra.
+- Cada pessoa pode pausar assim até 3 vezes por partida. Depois disso, a máquina entra na hora.
+- O sinal tem três traços: verde até 100 ms, amarelo até 200 ms, vermelho acima disso.
 
 As salas moram em `servidor/salas.js` e não dependem do jogo. Para usar em outro jogo, troque só o `servidor/jogos.js`.
 
@@ -112,7 +112,7 @@ A lista completa também está no jogo, em Pausa > O que cada botão faz.
 | Atacar a bola levantada, ou bloquear perto da rede | X | quadrado | N |
 | Trocar de jogador | LB | L1 | L |
 
-No futevôlei, Y, triângulo ou M é o shark attack, e não tem bloqueio nem modo de saque.
+A largada (pingo, no futevôlei) é RT, R2 ou G. No futevôlei, Y, triângulo ou M é o shark attack, e não tem bloqueio nem modo de saque.
 
 No menu você escolhe se joga com teclado ou controle. O outro fica de reserva: se o controle desligar, o jogo pausa na hora, e quem apertar Continuar passa a comandar.
 No menu dá para escolher entre controlar a dupla ou só um jogador, com o parceiro no automático.

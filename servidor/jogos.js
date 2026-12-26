@@ -23,7 +23,7 @@ export class Rodada {
   constructor(cfg, craques, ajudas) {
     const livres = CRAQUES.map((_, i) => i).filter(i => !craques.includes(i)).sort(() => Math.random() - .5); this.cfg = cfg; this.ids = craques.map(c => c ?? livres.pop()); this.eventos = [];
     const t = [[0, 1], [2, 3]].map(l => l.map(i => CRAQUES[this.ids[i]])), ev = (e, d) => { if (!CALADOS.has(e)) this.eventos.push([e, encolhe(d ?? null, this.p.js)]); };
-    this.p = daRede(cfg.jogo) ? new Volei(t, cfg.nivel, ev, true, cfg.formato, true, cfg.jogo === 'futvolei' ? 'fute' : cfg.mapa === 'areia' ? 'areia' : 'rua', [true, true], true) : new Partida(t, cfg.nivel, ev, true, cfg.minutos, true, true, cfg.jogo, cfg.estilo === 'simples');
+    this.p = daRede(cfg.jogo) ? new Volei(t, cfg.nivel, ev, true, cfg.formato, true, cfg.jogo === 'futvolei' ? 'fute' : cfg.mapa === 'areia' ? 'areia' : 'rua', [true, true], true, cfg.estilo === 'simples') : new Partida(t, cfg.nivel, ev, true, cfg.minutos, true, true, cfg.jogo, cfg.estilo === 'simples');
     if (daRede(cfg.jogo)) this.p.js.forEach((q, i) => { q.ajuda = ajudas[i] || null; });
     this.filas = Array.from({ length: VAGAS }, () => ({ l: [], ultimo: null, visto: 0, seca: 1e9, cheia: 0 })); this.espera = 0;
   }
@@ -38,7 +38,8 @@ export class Rodada {
   /* a fila cresceu demais (a internet travou e voltou): pula os velhos, sem perder os apertos */
   junta(f, n) { const fora = f.l.splice(0, n), alvo = f.l[0]; if (!alvo) return; for (const q of fora) { alvo.c[2] |= q.c[2] & 8; if (!(alvo.c[2] >> 5 & 7)) alvo.c[2] |= q.c[2] & 224; } }
   larga(i) { const f = this.filas[i]; f.l = []; f.ultimo = null; f.seca = 1e9; this.p.js[i].ctl = null; }
-  volta(i) { this.filas[i] = { l: [], ultimo: null, visto: 0, seca: 1e9, cheia: 0 }; }
+  /* segue = é o mesmo aparelho, que continua contando os comandos de onde parou */
+  volta(i, segue) { this.filas[i] = { l: [], ultimo: null, visto: segue ? this.filas[i].visto : 0, seca: 1e9, cheia: 0 }; }
   passo(dt) {
     const p = this.p, D = driblesDe(this.cfg.jogo);
     if (p.est === 'intervalo') { this.espera += dt; for (const f of this.filas) this.anda(f); if (this.espera > 8) { this.espera = 0; p.segundoTempo(); this.eventos.push(['voltou', null]); } return; }

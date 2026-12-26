@@ -7,8 +7,8 @@ import { endereco } from './endereco.js';
 
 const PASSO = 1 / 60, MEUS = new Set(['chute', 'passe', 'comeco', 'bote', 'bicicleta', 'manchete', 'levanta', 'graca', 'cortada', 'saque', 'mergulha']), SO_AQUI = new Set(['aviso', 'modoSaque']);
 /* 3 traços verdes, 2 amarelos, 1 vermelho */
-export const sinal = ms => ms === null || ms === undefined ? 0 : ms <= 130 ? 3 : ms <= 250 ? 2 : 1;
-const espera = ms => new Promise(r => setTimeout(r, ms));
+export const sinal = ms => ms === null || ms === undefined ? 0 : ms <= 100 ? 3 : ms <= 200 ? 2 : 1;
+let cutuca = null; const espera = ms => new Promise(r => { cutuca = r; setTimeout(r, ms); });
 
 export class Rede {
   constructor(avisos) { this.avisos = avisos; this.ws = null; this.sala = null; this.id = 0; this.ficha = null; this.partida = null; this.quer = false; this.vez = 0; }
@@ -23,10 +23,14 @@ export class Rede {
   manda(o) { if (this.ligada) this.ws.send(JSON.stringify(o)); }
   desliga() { this.quer = false; this.vez++; const w = this.ws; this.ws = null; w?.close(); this.sala = null; this.ficha = null; this.partida = null; }
   sai() { this.manda({ t: 'sai' }); this.sala = null; this.ficha = null; this.partida = null; }
+  /* a pessoa trocou de aba ou abriu outra coisa; na volta, se a conexão caiu, tenta de novo na hora */
+  ausente(v) { this.manda({ t: 'fora', v }); if (!v) cutuca?.(); }
+  /* a página foi recarregada: volta para a vaga com a ficha guardada */
+  retoma(codigo, ficha) { this.sala = { codigo, gente: [] }; this.ficha = ficha; }
   /* a internet caiu: tenta voltar para a mesma vaga */
   async caiu() {
-    if (!this.quer) return; const { sala, ficha } = this; if (!sala || !ficha) return this.avisos.caiu?.(false); this.avisos.caiu?.(true); const t0 = performance.now();
-    while (this.quer && !this.ligada && performance.now() - t0 < 32_000) { if (await this.abre()) { this.manda({ t: 'volta', codigo: sala.codigo, ficha }); return; } await espera(1200); } if (this.quer && !this.ligada) { this.sala = this.ficha = this.partida = null; this.avisos.fechou?.('A conexão caiu e não voltou a tempo.'); }
+    if (!this.quer) return; const { sala, ficha } = this; if (!sala || !ficha) return this.avisos.caiu?.(false); this.avisos.caiu?.(true); const t0 = Date.now();
+    while (this.quer && !this.ligada && Date.now() - t0 < 62_000) { if (await this.abre()) { this.manda({ t: 'volta', codigo: sala.codigo, ficha }); return; } await espera(1200); } if (this.quer && !this.ligada) { this.sala = this.ficha = this.partida = null; this.avisos.fechou?.('A conexão caiu e não voltou a tempo.'); }
   }
   get ping() { return this.sala?.gente.find(g => g.id === this.id)?.ping ?? null; }
   /* o ping da sala é a média de quem está ligado */
@@ -37,6 +41,7 @@ export class Rede {
     else if (m.t === 'entrou') { this.id = m.id; this.ficha = m.ficha; this.sala ||= { codigo: m.codigo, gente: [] }; }
     else if (m.t === 'sala') { this.sala = m; this.avisos.sala?.(m); }
     else if (m.t === 'comeca') this.avisos.comeca?.(m);
+    else if (m.t === 'pausa') this.avisos.pausa?.(m);
     else if (m.t === 'fechou') { this.sala = this.ficha = this.partida = null; this.avisos.fechou?.(m.m); }
     else if (m.t === 'erro') { if (m.c === 'sumiu') { const tinha = this.ficha; this.sala = this.ficha = this.partida = null; if (tinha) return this.avisos.fechou?.(m.m); } this.avisos.erro?.(m); }
     else if (m.t === 'lista') this.avisos.lista?.(m.l);

@@ -3,13 +3,13 @@
 const LISTAS = {
   bola: {
     geral: ['est', 't', 'tempo', 'relogio', 'gols', 'quemFez', 'lado', 'dono', 'reserva', 'ultimo', 'sem', 'limpo', 'posseT', 'tocou', 'rep', 'extra', 'pen'],
-    gol: ['x', 'z', 'y', 'r', 'vx', 'vz', 'time', 'mao', 'mov', 'reage', 'viu', 'erra', 'sem', 'chao'],
+    gol: ['x', 'z', 'y', 'r', 'vx', 'vz', 'time', 'mao', 'chuta', 'mov', 'reage', 'viu', 'erra', 'sem', 'chao'],
     um: ['x', 'z', 'y', 'r', 'vx', 'vz', 'fol', 'cansado', 'stun', 'caiu', 'mov', 'cd', 'cdB', 'prot', 'turbo', 'sem', 'fant', 'armado', 'auto', 'repete', 'carga', 'segurou', 'parado'],
     ia: ['t', 'dx', 'dz', 'bt', 'pede', 'sobe', 'pensou', 'marca']
   },
   rede: {
     geral: ['est', 't', 'tempo', 'gols', 'sets', 'parciais', 'vira', 'sacaTime', 'vezDe', 'vento', 'posse', 'toques', 'resp', 'sacador', 'ultimo', 'queda', 'ladoDe', 'ralou', 'naRede', 'quemFez', 'sem'],
-    um: ['x', 'z', 'y', 'chao', 'alt', 'vy', 'r', 'vx', 'vz', 'fol', 'cansado', 'stun', 'caiu', 'mov', 'quer', 'tQuer', 'armado', 'pinta', 'carga', 'segurou', 'guarda', 'viagem', 'shark', 'ajuda'],
+    um: ['x', 'z', 'y', 'chao', 'alt', 'vy', 'r', 'vx', 'vz', 'fol', 'cansado', 'stun', 'caiu', 'mov', 'quer', 'tQuer', 'armado', 'pinta', 'carga', 'segurou', 'guarda', 'viagem', 'shark', 'leve', 'ajuda'],
     ia: ['espera', 'bloq', 'plano', 'deixa', 'quis', 'viu', 'mz', 'f']
   }
 };
@@ -24,7 +24,7 @@ export function apertaComando(c, dribles, fora) { let b = fora ? AUSENTE : 0; BO
 export function abreComando([x, z, b], dribles) { const c = { x: x / 100, z: z / 100, troca: false, drible: dribles[(b >> 5 & 7) - 1] || null }; BOT.forEach((n, i) => { c[n] = !!(b & 1 << i); }); return c; }
 /* o mesmo comando sem os apertos que valem uma vez só */
 export const soSegura = c => c && ({ ...c, passe: false, drible: null });
-const DRIBLES_ = { bola: ['pedalada', 'elastico', 'caneta', 'lencol', 'roleta', 'vaca', 'carretilha'], rede: ['cortar', 'modo', 'shark'] };
+const DRIBLES_ = { bola: ['pedalada', 'elastico', 'caneta', 'lencol', 'roleta', 'vaca', 'carretilha'], rede: ['cortar', 'modo', 'shark', 'largada'] };
 export const driblesDe = jogo => DRIBLES_[daRede(jogo) ? 'rede' : 'bola'];
 
 /* jogador vira { _: número }; número perde as casas que não fazem diferença */

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Bola na Rua</title>
-<meta name="claude:search" content="Dois jogos de rua em 3D, em português, no mapa da Rua 27, 2 contra 2, com um cachorro de juiz e seis craques. Travinha: futebol com gol pequeno, calçada para tabelar, pedalada, elástico, caneta, lençol e bicicleta. Vôlei de rua: saque viagem ou copinho, toque, manchete, cortada, bloqueio e peixinho. Mapas: rua de dia, praia com areia e mar, e noite de Natal com pisca-pisca. Dá para controlar a dupla ou um jogador, com câmera por trás ou de lado. Também chamado de golzinho, futebol de rua ou vôlei de duplas.">
+<meta name="claude:search" content="Cinco jogos de rua e de praia em 3D, em português, 2 contra 2, com um cachorro de juiz: travinha, travão, futebol de areia, vôlei e futevôlei.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="css/estilo.css"><link rel="stylesheet" href="css/bola.css">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js"}}</script>
@@ -21,6 +21,8 @@
   <div id="nomes" aria-hidden="true"></div><div id="carga" aria-hidden="true" hidden><i></i></div>
   <b id="piu" aria-hidden="true" hidden></b><p id="fala" role="status"></p>
   <p id="modoSaque" class="soV">Saque: <b>viagem</b></p>
+  <p id="conta" aria-live="assertive" hidden></p>
+  <section id="espera" role="status" hidden><b id="esperaQuem"></b><p id="esperaTempo"></p><button id="esperaSegue" class="forte" type="button">Seguir sem esperar</button></section>
   <p id="avisoLinha" hidden>Leve a bola até a linha tracejada para poder chutar</p>
   <p id="licao" hidden><b></b><span></span><kbd></kbd></p>
   <p id="semRede" role="status" hidden>A conexão caiu. Voltando...</p>
@@ -34,6 +36,7 @@
 
 <section id="inicio" hidden aria-labelledby="tInicio">
   <button id="continuar" type="button" hidden><b>Continuar</b><span id="continuarQual"></span></button>
+  <p id="recado" role="status" hidden></p>
   <h1 id="tInicio">Qual vai ser hoje?</h1>
   <button id="jOnline" type="button"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="44" fill="#fff6e2"/><path d="M16 60h88M60 16c-30 26-30 62 0 88M60 16c30 26 30 62 0 88M24 36q36 17 72 0M24 84q36-17 72 0" fill="none" stroke="#2b1b3d" stroke-width="4.500"/></svg><b>Modo online</b><span>Crie uma sala ou entre na de um amigo. Vale para todos os jogos.</span></button>
   <div id="jogos">
@@ -51,7 +54,7 @@
   <h1 id="titulo">Travinha</h1>
   <p id="resumo">Dois tempos de 5 minutos. Quem ganha fica na rua.</p>
   <p class="rot" id="rotTipo">Modo</p><div id="tipos" role="group" aria-labelledby="rotTipo"></div>
-  <p class="rot soT" id="rotEstilo">Jogadas</p><div id="estilos" class="soT" role="group" aria-labelledby="rotEstilo"></div><p id="dicaEstilo" class="dica soT"></p>
+  <p class="rot" id="rotEstilo">Jogadas</p><div id="estilos" role="group" aria-labelledby="rotEstilo"></div><p id="dicaEstilo" class="dica"></p>
   <p class="rot" id="rotAparelho">Jogar com</p><div id="aparelhos" role="group" aria-labelledby="rotAparelho"></div><p id="avisoAparelho" class="dica" role="status" hidden></p>
   <p class="rot" id="rotCor">Cor da sua dupla</p><div id="cores" role="group" aria-labelledby="rotCor"></div>
   <p class="rot" id="rotComando">Você controla</p><div id="comandos" role="group" aria-labelledby="rotComando"></div>
@@ -67,7 +70,9 @@
       <li><b>Saque:</b> segure para dar força e solte na faixa verde. A direção escolhe o canto. O padrão é o <b>viagem</b>, com salto e força. O outro modo é o <b>copinho</b>, por baixo: alto, lento e seguro. O estilo escolhido fica sempre escrito no canto da tela.</li>
       <li><b>Três toques:</b> a sua dupla recebe, levanta e ataca. Ninguém toca duas vezes seguidas, só depois de um bloqueio.</li>
       <li><b>Aperte cedo, mire depois:</b> quando a bola vier, aperte toque ou atacar. O craque se ajeita sozinho e a direção passa a mirar.</li>
-      <li><b>Toque ou manchete:</b> é o mesmo botão. Ele tenta sempre o toque. Se a bola vier forte ou baixa, vai de manchete.</li>
+      <li><b>Toque ou manchete:</b> é o mesmo botão. Do peito para cima sai toque; do peito para baixo sai manchete.</li>
+      <li><b>Modo simples:</b> só saque, toque e ataque, para você e para a máquina. <b>Modo completo:</b> entram o saque viagem, o corte de segunda, a largada, o bloqueio e o peixinho.</li>
+      <li><b>Largada:</b> no lugar de atacar, põe a bola devagar atrás da rede.</li>
       <li><b>Peixinho:</b> segure o botão de toque. Se a bola for cair longe, ele se joga com uma ou duas mãos.</li>
       <li><b>Cortar e atacar:</b> cortar é bater na bola em vez de levantar. Atacar é bater na bola que o parceiro levantou.</li>
       <li><b>Ataque na pinta:</b> o círculo no chão fica verde na hora certa de apertar. Aí ela sai mais forte e mais certeira.</li>
@@ -83,6 +88,7 @@
       <li><b>Sem as mãos:</b> o botão de toque escolhe sozinho entre pé, coxa, peito e cabeça, conforme a altura da bola.</li>
       <li><b>Três toques:</b> a dupla recebe, levanta e ataca. Ninguém toca duas vezes seguidas.</li>
       <li><b>Atacar:</b> cabeceia a bola levantada. <b>Shark attack:</b> sobe a sola do pé por cima da rede. Sai mais forte e erra mais.</li>
+      <li><b>Modo simples:</b> só saque, toque e ataque. <b>Modo completo:</b> entram o corte de segunda, o shark attack, o pingo e o peixinho.</li>
       <li><b>Na pinta:</b> o círculo no chão fica verde na hora certa de apertar.</li>
       <li><b>Saque:</b> a bola sai do chão, no montinho de areia. Segure e solte na faixa verde.</li>
       <li><b>Pontos:</b> set de 18, com dois de diferença. No melhor de 3, o último vai a 15. Os times trocam de lado a cada 6 pontos.</li>

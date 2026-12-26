@@ -11,7 +11,8 @@ export class Goleiro {
   fora() { this.b.g.removeFromParent(); }
   mexe(g, dt) {
     const b = this.b, q = b.q; b.g.position.set(g.x, g.y, g.z); b.g.rotation.y = g.r; b.v = g.mov ? 0 : Math.hypot(g.vx, g.vz); b.pose = 'pe'; b.anda(dt); const [b0, b1] = b.br, [p0, p1] = b.pe, k = Math.min(1, dt * 14); q.rotation.z += (0 - q.rotation.z) * k;
-    if (g.mao > 0) { b0.rotation.set(-1.3, 0, .35); b1.rotation.set(-1.3, 0, -.35); }
+    if (g.chuta > 0) { const s = Math.sin((1 - g.chuta / .5) * Math.PI); p1.rotation.x = -1.5 * s; p1.j.rotation.x = .2; q.rotation.x = -.25 * s; b0.rotation.z = -1 * s; b1.rotation.z = 1 * s; }
+    else if (g.mao > 0) { b0.rotation.set(-1.3, 0, .35); b1.rotation.set(-1.3, 0, -.35); }
     else if (g.mov) { /* voo: o corpo deita para o lado da bola. De frente para o campo, o lado dele é o contrário do z */ const t = g.mov.t / g.mov.dur, d = suave(t, 0, .3), l = g.mov.lado * Math.sign(Math.sin(g.r) || 1); b.g.rotation.y = Math.sign(Math.sin(g.r) || 1) * Math.PI / 2; q.rotation.z = l * 1.35 * d; q.rotation.x = 0; q.position.y = .56 - .2 * d; b0.rotation.set(0, 0, -2.8 * d); b1.rotation.set(0, 0, 2.8 * d); p0.rotation.x = -.5 * d; p1.rotation.x = .3 * d; p0.j.rotation.x = p1.j.rotation.x = .5 * d; }
     else if (g.chao > 0) { q.position.y = .3; q.rotation.x = .3; p0.rotation.x = p1.rotation.x = -1.6; p0.j.rotation.x = p1.j.rotation.x = 2; }
     else if (b.v < 1) { /* joelho dobrado, mãos abertas */ q.position.y += (.48 - q.position.y) * k; q.rotation.x += (.22 - q.rotation.x) * k; for (const p of [p0, p1]) { p.rotation.x += (-.55 - p.rotation.x) * k; p.j.rotation.x += (.75 - p.j.rotation.x) * k; } b0.rotation.x += (-.75 - b0.rotation.x) * k; b1.rotation.x += (-.75 - b1.rotation.x) * k; b0.rotation.z = -.6; b1.rotation.z = .6; }

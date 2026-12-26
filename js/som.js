@@ -28,6 +28,7 @@ export const som = {
     for (const n of FIXOS) busca(n); for (const n in VARIOS) for (let i = 1; i <= VARIOS[n]; i++) busca(n + i); segue();
   },
   mesa(m) { mesa = m; regula(); segue(); },
+  dorme(v) { if (!ac) return; if (v) ac.suspend(); else ac.resume(); }, /* fora da página, silêncio */
   musica(n) { quer.musica = n && 'musica' + n; segue(); },
   fundo(v) { quer.fundo = v; segue(); },
   prova(c) { if (c === 'efeitos') toca('chute', .8); else if (c === 'torcida') toca('torcidaponto', .7, 0, 'torcida'); },
