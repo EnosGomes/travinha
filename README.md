@@ -1,22 +1,22 @@
-# Bola na Rua
+# Futebol: Travinha, Travão e Areia
 
-Cinco jogos de rua e de praia em 3D, em português, que rodam no navegador, sempre 2 contra 2:
+Três jogos de futebol em 3D, em português, que rodam no navegador, sempre 2 contra 2:
 
-- **Travinha:** futebol com gol pequeno na rua, em dois tempos de 5 minutos.
+- **Travinha:** gol pequeno na rua, em dois tempos de 5 minutos.
 - **Travão:** um gol de estádio (7,32 x 2,44) com um goleiro só. Os dois times atacam o mesmo gol e precisam sair com a bola de trás da linha.
 - **Futebol de areia:** dois goleiros, lateral, escanteio, falta sem barreira, pênalti, três períodos, prorrogação e disputa de pênaltis.
-- **Vôlei:** saque viagem ou copinho, toque, manchete, cortada, largada, bloqueio e peixinho, em 1 set ou melhor de 3.
-- **Futevôlei:** pé, coxa, peito e cabeça, com shark attack. Sets de 18 pontos.
 
-Todos têm partida contra a máquina, treino (sozinho ou em dupla) e modo online com salas. Nos jogos de bola no pé, dá para escolher o modo simples (só passe e chute) ou completo (bicicleta e sete dribles). No vôlei e no futevôlei, o simples é só saque, toque e ataque.
+Todos têm partida contra a máquina, treino (sozinho ou em dupla) e modo online com salas. O modo simples tem só passe e chute; o completo tem bicicleta e sete dribles.
+
+O Vôlei e o Futevôlei saíram daqui e têm repositório próprio.
 
 ## Mapas
 
 | Mapa | Onde vale | O que muda |
 |---|---|---|
-| Rua 27 | travinha, travão e vôlei | asfalto, giz e calçada, no fim da tarde |
-| Areia | vôlei, futevôlei e futebol de areia | no vôlei: quadra de 16 x 8, sets de 21, troca de lado a cada 7 pontos, vento, cansaço, regata e óculos de sol opcional |
-| Noite Feliz | travinha, travão e vôlei | a mesma rua na noite de Natal, com neve e pisca-pisca |
+| Rua 27 | travinha e travão | asfalto, giz e calçada, no fim da tarde |
+| Areia | futebol de areia | campo de 26 x 15, bola que quica pouco |
+| Noite Feliz | travinha e travão | a mesma rua na noite de Natal, com neve e pisca-pisca |
 
 ## Rodar no computador
 
@@ -53,7 +53,7 @@ Configuração do Web Service:
 | Start Command | `node servidor/servidor.js` |
 | Instance Type | Free |
 
-Se o endereço do Web Service não for `https://travinha.onrender.com`, troque a linha `SERVIDOR` em `js/online/endereco.js`.
+O jogo acha as salas sozinho, em qualquer endereço do Render. A linha `SERVIDOR` em `js/online/endereco.js` só vale se a página for aberta em outro lugar, como o GitHub Pages.
 
 No plano grátis, o servidor dorme depois de 15 minutos sem ninguém e leva perto de 1 minuto para acordar. O jogo avisa enquanto espera.
 
@@ -70,10 +70,6 @@ O `render.yaml` traz a mesma configuração, para quem preferir New > Blueprint.
 - O sinal tem três traços: verde até 100 ms, amarelo até 200 ms, vermelho acima disso.
 
 As salas moram em `servidor/salas.js` e não dependem do jogo. Para usar em outro jogo, troque só o `servidor/jogos.js`.
-
-## Publicar no GitHub Pages
-
-No repositório: Settings > Pages > Deploy from a branch > `main` e `/ (root)`. Não tem etapa de build.
 
 ## Controles
 
@@ -100,20 +96,6 @@ A lista completa também está no jogo, em Pausa > O que cada botão faz.
 | Mudar a câmera | View | Create ou Share | V |
 | Pausar | Start | Options | Esc |
 
-### Vôlei
-
-| Ação | Xbox | PlayStation | Teclado |
-|---|---|---|---|
-| Andar e mirar | alavanca | alavanca | WASD ou setas |
-| Sacar (segurar e soltar) | X | quadrado | N ou espaço |
-| Modo de saque: viagem ou copinho | Y | triângulo | M |
-| Toque ou manchete; segurando, peixinho | A | xis | espaço |
-| Cortar (em vez de levantar) | B | círculo | B |
-| Atacar a bola levantada, ou bloquear perto da rede | X | quadrado | N |
-| Trocar de jogador | LB | L1 | L |
-
-A largada (pingo, no futevôlei) é RT, R2 ou G. No futevôlei, Y, triângulo ou M é o shark attack, e não tem bloqueio nem modo de saque.
-
 No menu você escolhe se joga com teclado ou controle. O outro fica de reserva: se o controle desligar, o jogo pausa na hora, e quem apertar Continuar passa a comandar.
 No menu dá para escolher entre controlar a dupla ou só um jogador, com o parceiro no automático.
 A partida em andamento fica guardada no aparelho: na tela inicial aparece Continuar.
@@ -124,14 +106,13 @@ No celular, os botões aparecem na tela.
 
 | Arquivo | O que tem |
 |---|---|
-| `js/partida.js` | travinha, travão e futebol de areia: campos, goleiro, bola parada, pênaltis, física da bola, dribles, fôlego, dificuldade e duração |
-| `js/volei.js` | vôlei e futevôlei: regras, física, toques, dificuldade e tamanho dos sets |
+| `js/partida.js` | as regras dos três jogos: campos, goleiro, bola parada, pênaltis, física da bola, dribles, fôlego, dificuldade e duração |
 | `js/craques.js` | personagens, cores dos times e animações |
 | `js/jogo.js` | menus, câmera, controles e placar |
 | `js/mapas/rua-da-bola.js` | a rua de dia e a Noite Feliz |
 | `js/mapas/areia.js` | a praia |
 | `js/neve.js` | flocos e neve assentada da Noite Feliz |
-| `js/areal.js`, `texturas/` | a areia da praia, com fotos do Poly Haven (CC0), e as fitas da quadra |
+| `js/areal.js`, `texturas/` | a areia da praia, com fotos do Poly Haven (CC0) |
 | `js/goleiro.js` | desenho do goleiro e do gol grande |
 | `js/enfeites.js` | mar, vento, pegadas, pisca-pisca e luzes |
 | `js/pecas.js`, `js/mundo.js` | peças do cenário e montagem do mapa |

@@ -9,7 +9,7 @@ function natal(g, mapa) {
   /* beiral das casas: colorido */
   for (const [x, w, z, y] of [[-21.5, 9.6, -6.02, 3], [-10, 8, -6.5, 3.02], [9, 8, -6.5, 3.02], [20.5, 9.6, -6.02, 3]]) { const n = Math.round(w / .52); for (let i = 0; i <= n; i++) poe(x - w / 2 + i * w / n, y - .1 - .09 * Math.abs(Math.sin(i * 1.05)), z, cores[i % 4], i); }
   /* fios de uma calçada à outra: só luz quentinha */
-  const vaos = mapa.id.startsWith('volei') ? [-21, -17.5, 17.5, 21] : [-9.5, -5, 5, 9.5]; vaos.forEach((x, f) => { const p = []; for (let i = 0; i <= 26; i++) { const t = i / 26 - .5, y = 4.5 + t * t * 5; p.push(new THREE.Vector3(x + t * (f % 2 ? 1.6 : -1.6), y, t * 13)); if (i % 2) poe(p[i].x, y - .09, p[i].z, quente, i >> 1); } fios.push(p); });
+  const vaos = [-9.5, -5, 5, 9.5]; vaos.forEach((x, f) => { const p = []; for (let i = 0; i <= 26; i++) { const t = i / 26 - .5, y = 4.5 + t * t * 5; p.push(new THREE.Vector3(x + t * (f % 2 ? 1.6 : -1.6), y, t * 13)); if (i % 2) poe(p[i].x, y - .09, p[i].z, quente, i >> 1); } fios.push(p); });
   /* árvore: espiral colorida */
   const ax = 2.9, az = -9.2; for (let i = 0; i < 46; i++) { const t = i / 46, a = t * 6.283 * 5, r = 1.3 * (1 - t) + .1; poe(ax + Math.cos(a) * r, .65 + t * 2.75, az + Math.sin(a) * r, i % 3 ? quente : cores[(i / 3 | 0) % 4], i); }
   const esf = new THREE.IcosahedronGeometry(.055, 1), m4 = new THREE.Matrix4(), cor = new THREE.Color();

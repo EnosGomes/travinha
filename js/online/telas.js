@@ -5,7 +5,7 @@ import { permitido } from './endereco.js';
 
 export function telasOnline(J) {
   const { $, mostra, grupo, guarda, CRAQUES, MAPAS } = J, txt = (tag, t, c = '') => { const e = document.createElement(tag); e.textContent = t; e.className = c; return e; };
-  const JG = J.JOGOS, rede_ = () => !!JG[cfg.jogo].rede, cfg = { jogo: 'travinha', mapa: 'rua', minutos: 5, estilo: 'completo', formato: 'curto', nivel: 'normal', ...guarda.le('sala', {}) }; let privada = false, onde = '', tentando = false, alvo = null;
+  const JG = J.JOGOS, cfg = { jogo: 'travinha', mapa: 'rua', minutos: 5, estilo: 'completo', nivel: 'normal', ...guarda.le('sala', {}) }; let privada = false, onde = '', tentando = false, alvo = null;
   const recado = (id, t = '', ruim = false) => { $(id).textContent = t; $(id).classList.toggle('ruim', ruim); };
   const avisoDe = () => ({ online: 'onEstado', salaCria: 'criaEstado', salaEntra: 'entraEstado', sala: 'salaEstado' })[onde];
   const vai = (id, foco) => { onde = id; mostra(id); $(id).scrollTop = 0; (foco && $(foco))?.focus({ preventScroll: true }); };
@@ -41,20 +41,20 @@ export function telasOnline(J) {
     grupo('sEstilo', [['simples', 'Simples'], ['completo', 'Completo']], cfg.estilo, k => muda('estilo', k));
     grupo('sJogo', Object.entries(JG).map(([k, g]) => [k, g.nome]), cfg.jogo, k => { muda('jogo', k); J.fundo(k, cfg.mapa); pintaCria(); vai('salaCria'); });
     grupo('sMapa', Object.entries(MAPAS).filter(([, m]) => m[cfg.jogo]).map(([k, m]) => [k, m.nome]), cfg.mapa, k => { muda('mapa', k); J.fundo(cfg.jogo, k); vai('salaCria'); });
-    if (rede_()) grupo('sTempo', Object.entries(J.FORMATOS).map(([k, f]) => [k, f.nome]), cfg.formato, k => muda('formato', k)); else grupo('sTempo', [2, 3, 5].map(n => [String(n), `${cfg.jogo === 'praia' ? 3 : 2} x ${n} min`]), String(cfg.minutos), k => muda('minutos', +k));
+    grupo('sTempo', [2, 3, 5].map(n => [String(n), `${cfg.jogo === 'praia' ? 3 : 2} x ${n} min`]), String(cfg.minutos), k => muda('minutos', +k));
     grupo('sNivel', Object.entries(J.NIVEIS).map(([k, n]) => [k, n.nome]), cfg.nivel, k => muda('nivel', k));
     grupo('sTipo', [['publica', 'Sala pública'], ['privada', 'Sala privada']], privada ? 'privada' : 'publica', k => { privada = k === 'privada'; $('cSenha').hidden = !privada; if (privada) $('sSenha').focus(); }); $('cSenha').hidden = !privada;
   }
-  $('criaVai').onclick = async () => { const senha = $('sSenha').value.trim(); if (privada && senha.length < 3) { recado('criaEstado', 'A senha precisa ter 3 letras ou números, no mínimo.', true); $('sSenha').focus(); return; } $('criaVai').disabled = true; if (await conecta() && onde === 'salaCria') rede.manda({ t: 'cria', nome: meuNome(), privada, senha, cfg, craque: J.craque(), ajudas: J.ajudas }); setTimeout(() => { $('criaVai').disabled = false; }, 1500); };
+  $('criaVai').onclick = async () => { const senha = $('sSenha').value.trim(); if (privada && senha.length < 3) { recado('criaEstado', 'A senha precisa ter 3 letras ou números, no mínimo.', true); $('sSenha').focus(); return; } $('criaVai').disabled = true; if (await conecta() && onde === 'salaCria') rede.manda({ t: 'cria', nome: meuNome(), privada, senha, cfg, craque: J.craque() }); setTimeout(() => { $('criaVai').disabled = false; }, 1500); };
   
 
   /* ---- entrar ---- */
-  const regras = c => { const g = JG[c.jogo] || JG.travinha; return `${g.nome}, ${MAPAS[c.mapa]?.nome || ''}, ${g.rede ? J.FORMATOS[c.formato]?.nome : `${c.jogo === 'praia' ? '3 períodos' : '2 tempos'} de ${c.minutos} min`}, ${c.estilo === 'simples' ? 'simples' : 'completo'}`; };
+  const regras = c => { const g = JG[c.jogo] || JG.travinha; return `${g.nome}, ${MAPAS[c.mapa]?.nome || ''}, ${`${c.jogo === 'praia' ? '3 períodos' : '2 tempos'} de ${c.minutos} min`}, ${c.estilo === 'simples' ? 'simples' : 'completo'}`; };
   function pintaLista(l) {
     const foco = document.activeElement?.dataset?.sala; if (!l.length) { $('salas').replaceChildren(txt('li', 'Nenhuma sala aberta agora. Crie a sua e chame a turma.', 'vazia')); return; }
     $('salas').replaceChildren(...l.map(s => { const li = document.createElement('li'), b = document.createElement('button'), cheia = s.gente >= s.vagas; b.type = 'button'; b.dataset.sala = s.codigo; b.disabled = s.jogando || cheia; b.append(txt('b', `${s.privada ? '🔒 ' : ''}Sala de ${s.dono}`), txt('span', regras(s.cfg)), txt('i', s.jogando ? 'jogando' : cheia ? 'cheia' : `${s.gente} de ${s.vagas}`)); if (s.ping !== null) b.lastElementChild.insertAdjacentHTML('beforeend', J.sinalHTML(s.ping)); b.setAttribute('aria-pressed', alvo === s.codigo); b.onclick = () => { alvo = s.codigo; $('eCodigo').value = s.codigo; for (const o of $('salas').querySelectorAll('button')) o.setAttribute('aria-pressed', o === b); if (s.privada && !$('eSenha').value) { recado('entraEstado', 'Essa sala tem senha. Escreva a senha e aperte Entrar.'); $('eSenha').focus(); } else entra(); }; li.append(b); return li; })); if (foco) $('salas').querySelector(`[data-sala="${foco}"]`)?.focus();
   }
-  async function entra() { const codigo = $('eCodigo').value.trim().toUpperCase(); if (codigo.length !== 4) { recado('entraEstado', 'Escolha uma sala da lista ou escreva o código de 4 letras.', true); return; } if (await conecta() && onde === 'salaEntra') rede.manda({ t: 'entra', codigo, senha: $('eSenha').value.trim(), nome: meuNome(), craque: J.craque(), ajudas: J.ajudas }); }
+  async function entra() { const codigo = $('eCodigo').value.trim().toUpperCase(); if (codigo.length !== 4) { recado('entraEstado', 'Escolha uma sala da lista ou escreva o código de 4 letras.', true); return; } if (await conecta() && onde === 'salaEntra') rede.manda({ t: 'entra', codigo, senha: $('eSenha').value.trim(), nome: meuNome(), craque: J.craque() }); }
   $('entraVai').onclick = entra; for (const i of ['eCodigo', 'eSenha']) $(i).addEventListener('keydown', e => { if (e.key === 'Enter') entra(); }); $('sSenha').addEventListener('keydown', e => { if (e.key === 'Enter') $('criaVai').click(); }); $('onNome').addEventListener('keydown', e => { if (e.key === 'Enter' && temNome()) $('onCriar').focus(); });
 
   /* ---- a sala ---- */

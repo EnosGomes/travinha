@@ -2,8 +2,8 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<title>Bola na Rua</title>
-<meta name="claude:search" content="Cinco jogos de rua e de praia em 3D, em português, 2 contra 2, com um cachorro de juiz: travinha, travão, futebol de areia, vôlei e futevôlei.">
+<title>Futebol: Travinha, Travão e Areia</title>
+<meta name="claude:search" content="Três jogos de futebol de rua e de praia em 3D, em português, 2 contra 2, com um cachorro de juiz: travinha, travão e futebol de areia.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="css/estilo.css"><link rel="stylesheet" href="css/bola.css">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js"}}</script>
@@ -20,7 +20,6 @@
   <button id="pausar" type="button" aria-label="Pausar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14M17 5v14"/></svg></button>
   <div id="nomes" aria-hidden="true"></div><div id="carga" aria-hidden="true" hidden><i></i></div>
   <b id="piu" aria-hidden="true" hidden></b><p id="fala" role="status"></p>
-  <p id="modoSaque" class="soV">Saque: <b>viagem</b></p>
   <p id="conta" aria-live="assertive" hidden></p>
   <section id="espera" role="status" hidden><b id="esperaQuem"></b><p id="esperaTempo"></p><button id="esperaSegue" class="forte" type="button">Seguir sem esperar</button></section>
   <p id="avisoLinha" hidden>Leve a bola até a linha tracejada para poder chutar</p>
@@ -43,8 +42,6 @@
     <button data-jogo="travinha" type="button"><svg viewBox="0 0 120 120" aria-hidden="true"><path d="M18 96V34h84v62" fill="none" stroke="#fff6e2" stroke-width="9" stroke-linejoin="round"/><path d="M32 38v52M46 38v52M60 38v52M74 38v52M88 38v52M22 50h76M22 64h76M22 78h76" stroke="#fff6e2" stroke-width="1.6" opacity=".7"/><path d="M4 98h112v14H4z" fill="#ffc93c"/><circle cx="62" cy="78" r="20" fill="#fff"/><path d="m62 68 9 7-3 11H56l-3-11z" fill="#2b1b3d"/><path d="M62 58v10M81 72l-10 3M74 95l-6-9M50 95l6-9M43 72l10 3" stroke="#2b1b3d" stroke-width="3"/></svg><b>Travinha</b><span>2 contra 2, gol pequeno na rua.</span></button>
     <button data-jogo="travao" type="button"><svg viewBox="0 0 120 120" aria-hidden="true"><path d="M8 100V24h104v76" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round"/><path d="M20 28v70M34 28v70M48 28v70M62 28v70M76 28v70M90 28v70M104 28v70M12 40h96M12 54h96M12 68h96M12 82h96" stroke="#fff" stroke-width="1.4" opacity=".6"/><circle cx="60" cy="58" r="9" fill="#c98a5e"/><path d="M46 100V80q0-11 14-11t14 11v20z" fill="#2f9e57"/><path d="M48 76 28 58M72 76l20-18" stroke="#2f9e57" stroke-width="8" stroke-linecap="round"/><circle cx="26" cy="56" r="6" fill="#fff"/><circle cx="94" cy="56" r="6" fill="#fff"/><path d="M2 100h116v10H2z" fill="#ffc93c"/></svg><b>Travão</b><span>Um gol de estádio e um goleiro só.</span></button>
     <button data-jogo="praia" type="button"><svg viewBox="0 0 120 120" aria-hidden="true"><path d="M0 66h120v54H0z" fill="#ecd3a0"/><path d="M0 52h120v16H0z" fill="#1590bb"/><circle cx="94" cy="24" r="13" fill="#ffe27a"/><path d="M12 92V46h52v46" fill="none" stroke="#fff" stroke-width="5"/><path d="M22 48v42M32 48v42M42 48v42M54 48v42M14 58h48M14 70h48M14 82h48" stroke="#fff" stroke-width="1.2" opacity=".8"/><circle cx="86" cy="90" r="16" fill="#fff"/><path d="m86 82 8 6-3 9H81l-3-9z" fill="#2b1b3d"/></svg><b>Futebol de areia</b><span>Goleiros, escanteio e pênaltis.</span></button>
-    <button data-jogo="volei" type="button"><svg viewBox="0 0 120 120" aria-hidden="true"><path d="M14 30v82M106 30v82" stroke="#7b5535" stroke-width="8" stroke-linecap="round"/><path d="M14 50h92v28H14z" fill="#fff6e2"/><path d="M26 50v28M38 50v28M50 50v28M62 50v28M74 50v28M86 50v28M98 50v28M14 59h92M14 68h92" stroke="#2b1b3d" stroke-width="1.6"/><circle cx="66" cy="28" r="21" fill="#1f5fd0"/><path d="M66 28q-18-3-19-10M66 28q12-12 6-21M66 28q6 14 19 10" fill="none" stroke="#fff6e2" stroke-width="5"/></svg><b>Vôlei</b><span>2 contra 2 na rua ou na areia.</span></button>
-    <button data-jogo="futvolei" type="button"><svg viewBox="0 0 120 120" aria-hidden="true"><path d="M0 92h120v28H0z" fill="#ecd3a0"/><path d="M12 40v62M108 40v62" stroke="#d9432f" stroke-width="7" stroke-linecap="round"/><path d="M12 48h96v24H12z" fill="#fff6e2"/><path d="M24 48v24M36 48v24M48 48v24M60 48v24M72 48v24M84 48v24M96 48v24M12 56h96M12 64h96" stroke="#2b1b3d" stroke-width="1.5"/><circle cx="64" cy="24" r="17" fill="#fff"/><path d="m64 15 9 6-3 10H58l-3-10z" fill="#2b1b3d"/><path d="M28 108q14-26 26-20" fill="none" stroke="#b97a50" stroke-width="9" stroke-linecap="round"/></svg><b>Futevôlei</b><span>Por cima da rede, sem as mãos.</span></button>
   </div>
   <button id="maisJogos" type="button" onclick="location.href='https://enosgomes.github.io/tito-games/'">Mais jogos</button>
   <versao-tito jogo="travinha"></versao-tito>
@@ -59,41 +56,12 @@
   <p class="rot" id="rotCor">Cor da sua dupla</p><div id="cores" role="group" aria-labelledby="rotCor"></div>
   <p class="rot" id="rotComando">Você controla</p><div id="comandos" role="group" aria-labelledby="rotComando"></div>
   <p class="rot" id="rotVisao">Câmera</p><div id="visoes" role="group" aria-labelledby="rotVisao"></div>
-  <p class="rot soV" id="rotFormato">Partida</p><div id="formatos" class="soV" role="group" aria-labelledby="rotFormato"></div>
   <p class="rot" id="rotNivel">Dificuldade</p><div id="niveis" role="group" aria-labelledby="rotNivel"></div>
   <button id="jogar" class="forte" type="button">Escolher mapa</button>
   <button id="menuBotoes" class="solto" type="button">O que cada botão faz</button>
   <button id="menuSom" class="solto" type="button">Som</button>
   <button id="voltarInicio" class="solto" type="button">Voltar ao menu inicial</button>
   <details><summary>Como se joga</summary>
-    <ul class="so-volei">
-      <li><b>Saque:</b> segure para dar força e solte na faixa verde. A direção escolhe o canto. O padrão é o <b>viagem</b>, com salto e força. O outro modo é o <b>copinho</b>, por baixo: alto, lento e seguro. O estilo escolhido fica sempre escrito no canto da tela.</li>
-      <li><b>Três toques:</b> a sua dupla recebe, levanta e ataca. Ninguém toca duas vezes seguidas, só depois de um bloqueio.</li>
-      <li><b>Aperte cedo, mire depois:</b> quando a bola vier, aperte toque ou atacar. O craque se ajeita sozinho e a direção passa a mirar.</li>
-      <li><b>Toque ou manchete:</b> é o mesmo botão. Do peito para cima sai toque; do peito para baixo sai manchete.</li>
-      <li><b>Modo simples:</b> só saque, toque e ataque, para você e para a máquina. <b>Modo completo:</b> entram o saque viagem, o corte de segunda, a largada, o bloqueio e o peixinho.</li>
-      <li><b>Largada:</b> no lugar de atacar, põe a bola devagar atrás da rede.</li>
-      <li><b>Peixinho:</b> segure o botão de toque. Se a bola for cair longe, ele se joga com uma ou duas mãos.</li>
-      <li><b>Cortar e atacar:</b> cortar é bater na bola em vez de levantar. Atacar é bater na bola que o parceiro levantou.</li>
-      <li><b>Ataque na pinta:</b> o círculo no chão fica verde na hora certa de apertar. Aí ela sai mais forte e mais certeira.</li>
-      <li><b>Ajudas:</b> em Pausa, Você controla, dá para desligar o toque automático e a corrida sozinha para a rede.</li>
-      <li><b>Círculo vermelho:</b> a bola vai para fora. Deixe cair.</li>
-      <li><b>Bloqueio:</b> fique perto da rede e aperte atacar quando o outro time bater.</li>
-      <li><b>Pontos:</b> set com dois de diferença. No melhor de 3, os sets vão a 15, 15 e 11, com troca de lado.</li>
-      <li><b>Na areia:</b> a quadra é maior, com 8 metros de cada lado. Os sets vão a 21 (15 no decisivo) e os times trocam de lado a cada 7 pontos. O bloqueio gasta um dos três toques.</li>
-      <li><b>Fôlego na areia:</b> correr, saltar e mergulhar cansam. Com a barrinha vermelha, o craque corre e salta menos. Entre os pontos ele respira.</li>
-      <li><b>Sol e vento:</b> sem óculos, o sol atrapalha na bola alta. A biruta em cima da rede mostra o vento, e o círculo no chão já conta com ele.</li>
-    </ul>
-    <ul class="so-futvolei">
-      <li><b>Sem as mãos:</b> o botão de toque escolhe sozinho entre pé, coxa, peito e cabeça, conforme a altura da bola.</li>
-      <li><b>Três toques:</b> a dupla recebe, levanta e ataca. Ninguém toca duas vezes seguidas.</li>
-      <li><b>Atacar:</b> cabeceia a bola levantada. <b>Shark attack:</b> sobe a sola do pé por cima da rede. Sai mais forte e erra mais.</li>
-      <li><b>Modo simples:</b> só saque, toque e ataque. <b>Modo completo:</b> entram o corte de segunda, o shark attack, o pingo e o peixinho.</li>
-      <li><b>Na pinta:</b> o círculo no chão fica verde na hora certa de apertar.</li>
-      <li><b>Saque:</b> a bola sai do chão, no montinho de areia. Segure e solte na faixa verde.</li>
-      <li><b>Pontos:</b> set de 18, com dois de diferença. No melhor de 3, o último vai a 15. Os times trocam de lado a cada 6 pontos.</li>
-      <li><b>Areia, sol e vento:</b> correr e saltar cansam, e o vento entorta a bola. O círculo no chão já conta com ele.</li>
-    </ul>
     <ul class="so-travinha">
       <li><b>Chute:</b> segure para dar força. Se passar da marca vermelha, a bola sobe. A direção escolhe o canto.</li>
       <li><b>Chute rasteiro:</b> segure RB, R1 ou Q junto com o chute. A bola vai no chão com qualquer força.</li>
@@ -155,8 +123,6 @@
 <section id="controle" class="cartaz" hidden aria-labelledby="tCont"><h2 id="tCont">Você controla</h2>
   <p class="rot" id="rAparelho">Jogar com</p><div id="cAparelho" class="par" role="group" aria-labelledby="rAparelho"></div>
   <p class="rot" id="rQuem">Jogadores</p><div id="cQuem" class="par" role="group" aria-labelledby="rQuem"></div>
-  <p class="rot soV" id="rToque">Toque automático</p><p class="soV dica">Se você não apertar nada, ele toca na bola que chegar perto.</p><div id="cToque" class="par soV" role="group" aria-labelledby="rToque"></div>
-  <p class="rot soV" id="rRede">Correr para a rede</p><p class="soV dica">Na bola levantada, ele corre sozinho para a posição de ataque.</p><div id="cRede" class="par soV" role="group" aria-labelledby="rRede"></div>
   <button id="fechaControle" class="forte" type="button">Voltar</button></section>
 <section id="ajuste" hidden aria-labelledby="tAjuste">
   <h2 id="tAjuste">Ajustar câmera</h2><div id="ajusteVisao" role="group" aria-label="Câmera"></div>

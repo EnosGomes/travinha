@@ -1,9 +1,9 @@
 {
-  "name": "bola-na-rua-online",
+  "name": "futebol-online",
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Servidor das salas online do Bola na Rua",
+  "description": "Servidor das salas online do Futebol",
   "main": "servidor.js",
   "scripts": { "start": "node servidor.js" },
   "engines": { "node": ">=20" },

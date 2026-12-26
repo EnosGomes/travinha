@@ -5,7 +5,7 @@
 import { poe, soma, estica, apertaComando, abreComando, soSegura, driblesDe } from './estado.js';
 import { endereco } from './endereco.js';
 
-const PASSO = 1 / 60, MEUS = new Set(['chute', 'passe', 'comeco', 'bote', 'bicicleta', 'manchete', 'levanta', 'graca', 'cortada', 'saque', 'mergulha']), SO_AQUI = new Set(['aviso', 'modoSaque']);
+const PASSO = 1 / 60, MEUS = new Set(['chute', 'passe', 'comeco', 'bote', 'bicicleta']), SO_AQUI = new Set(['aviso']);
 /* 3 traços verdes, 2 amarelos, 1 vermelho */
 export const sinal = ms => ms === null || ms === undefined ? 0 : ms <= 100 ? 3 : ms <= 200 ? 2 : 1;
 let cutuca = null; const espera = ms => new Promise(r => { cutuca = r; setTimeout(r, ms); });

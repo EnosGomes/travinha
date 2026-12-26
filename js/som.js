@@ -1,7 +1,7 @@
 /* SOM: três canais (música, efeitos e torcida), cada um com volume e liga/desliga.
    Os arquivos ficam em sons/ e a origem de cada um está em sons/CREDITOS.txt. pan vai de -1 (esquerda) a 1 (direita). */
 const PASTA = new URL('../sons/', import.meta.url), CANAIS = ['musica', 'efeitos', 'torcida'];
-const VARIOS = { chute: 3, toque: 3, quica: 3, gol: 3 }, FIXOS = ['trave', 'quina', 'areia', 'cortada', 'rede', 'cai', 'clique', 'arrasta', 'vento', 'latido', 'apito1', 'apito2', 'apitofim', 'torcidagol', 'torcidaponto', 'torcidauh', 'torcidaeita'];
+const VARIOS = { chute: 3, toque: 3, quica: 3, gol: 3 }, FIXOS = ['trave', 'quina', 'cai', 'clique', 'arrasta', 'vento', 'latido', 'apito1', 'apito2', 'apitofim', 'torcidagol', 'torcidaponto', 'torcidauh', 'torcidaeita'];
 /* quanto dura cada volta antes de emendar no começo */
 const VOLTA = { musicarua: 40, musicaareia: 51.8918820861678, musicanoite: 51.42857142857143, torcidafundo: 24 };
 let ac = null, geral, canal = {}, abafa, guardados = {}, tocando = {}, quer = { musica: null, fundo: 0 }, mesa = { musica: [true, 45], efeitos: [true, 80], torcida: [true, 70] };
@@ -37,11 +37,8 @@ export const som = {
   chute(f = .5, pan = 0) { toca('chute', .35 + f * .75, pan, 'efeitos', anda(1) * (1.12 - f * .16)); },
   toque(pan = 0) { toca('toque', .45, pan, 'efeitos', anda(1)); },
   quica(f, pan = 0) { toca('quica', Math.min(.8, .08 + f * .075), pan, 'efeitos', anda(1)); },
-  cortada(f, pan = 0) { toca('cortada', .6 + f * .5, pan, 'efeitos', anda(1)); },
   quina(pan = 0) { toca('quina', .8, pan, 'efeitos', anda(1)); },
   trave(pan = 0) { toca('trave', 1, pan); },
-  rede() { toca('rede', .8); },
-  areia(v, pan = 0) { toca('areia', v, pan, 'efeitos', anda(1)); },
   arrasta(pan = 0) { toca('arrasta', .5, pan, 'efeitos', anda(2)); },
   cai(f) { toca('cai', .4 + f * .5); },
   vento() { toca('vento', .7, 0, 'efeitos', anda(1)); },
