@@ -15,6 +15,7 @@ import { Volei, QUADRA, FORMATOS } from './volei.js';
 import { som } from './som.js';
 import { Espelho, sinal } from './online/rede.js';
 import { telasOnline } from './online/telas.js';
+import { doPortal } from './online/endereco.js';
 
 const $ = i => document.getElementById(i), lerp = (a, b, t) => a + (b - a) * t, giro = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
 const guarda = { le(k, p) { try { return JSON.parse(localStorage.getItem('travinha-' + k)) ?? p; } catch { return p; } }, poe(k, v) { try { localStorage.setItem('travinha-' + k, JSON.stringify(v)); } catch {} } };
@@ -123,7 +124,7 @@ function apresenta(i) {
 let craques4 = [], lentes = [true, true], ultimaFoto = 0;
 function guardaJogo() { if (!partida || espelho || partida.treino || !['partida', 'intervalo'].includes(fase) || partida.est === 'fim') return; ultimaFoto = tt; guarda.poe('salvo', { v: 1, jogo, local: Object.keys(MAPAS).find(k => MAPAS[k][jogo] === mapa), estilo, nivel, formato, comando, cor, ids: craques4, lentes, foto: partida.foto() }); }
 const salvo = () => { const g = guarda.le('salvo', null); return g?.v === 1 && MAPAS[g.local]?.[g.jogo] && NIVEIS[g.nivel] && CORES[g.cor] && FORMATOS[g.formato] && Array.isArray(g.ids) && g.ids.length === 4 && g.ids.every(i => CRAQUES[i]) && Array.isArray(g.foto?.gols) ? g : null; };
-function pintaSalvo() { const g = salvo(); $('continuar').hidden = !g; if (g) $('continuarQual').textContent = `${JOGOS[g.jogo].nome}, ${MAPAS[g.local].nome}: ${g.foto.gols.join(' x ')}`; }
+function pintaSalvo() { const g = salvo(), ha = !!g && doPortal(g.jogo); $('continuar').hidden = !ha; if (ha) $('continuarQual').textContent = `${JOGOS[g.jogo].nome}, ${MAPAS[g.local].nome}: ${g.foto.gols.join(' x ')}`; }
 function continua() { const g = salvo(); if (!g) return pintaSalvo(); som.liga(); ({ nivel, formato, comando, cor } = g); treino = 0; [quem, mate] = g.ids; local[g.jogo] = g.local; abre(g.jogo); if (g.estilo) estilo = g.estilo; pintaMenus(); comeca(g); }
 addEventListener('pagehide', guardaJogo); document.addEventListener('visibilitychange', () => { if (document.hidden) { guardaJogo(); if (jogando() && !espelho) pausa(true); } });
 
@@ -427,7 +428,7 @@ function acende() {
 let deOnde = 'pausa'; function abreBotoes(de) { deOnde = de; mostra('botoes'); $('botoes').scrollTop = 0; $('fechaBotoes').focus({ preventScroll: true }); } function fechaBotoes() { mostra(deOnde); $(deOnde === 'pausa' ? 'verBotoes' : 'menuBotoes').focus(); }
 $('verBotoes').onclick = () => abreBotoes('pausa'); $('menuBotoes').onclick = () => abreBotoes('menu'); $('fechaBotoes').onclick = fechaBotoes;
 $('rostos').replaceChildren(...CRAQUES.map((d, i) => { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = rosto(d); const s = document.createElement('span'); s.textContent = d.nome; b.append(s); b.onclick = () => apresenta(i); return b; }));
-$('continuar').onclick = continua; $('jOnline').onclick = () => { som.liga(); telas.abre(); }; for (const b of document.querySelectorAll('#inicio [data-jogo]')) b.onclick = () => { som.liga(); menu(b.dataset.jogo); };
+$('continuar').onclick = continua; $('jOnline').onclick = () => { som.liga(); telas.abre(); }; for (const b of document.querySelectorAll('#inicio [data-jogo]')) b.hidden = !doPortal(b.dataset.jogo); { const n = document.querySelectorAll('#jogos button:not([hidden])').length; if (n < 5) $('jogos').dataset.n = n; } for (const b of document.querySelectorAll('#inicio [data-jogo]')) b.onclick = () => { som.liga(); menu(b.dataset.jogo); };
 $('jogar').onclick = () => { som.liga(); abreMapa(); }; $('vaiCraque').onclick = () => escolha(0); for (const b of $('oculosOp').children) b.onclick = () => { oculos = b.dataset.id === 'sim'; guarda.poe('oculos', oculos); fila(); pintaMapa(); }; $('voltarInicio').onclick = inicio; $('vaiJogo').onclick = () => etapa ? comeca() : escolha(1);
 $('pausar').onclick = () => pausa(true); $('voltar').onclick = () => pausa(false); $('reiniciar').onclick = () => comeca(); $('deNovo').onclick = () => sala ? telas.mostraSala() : comeca(); $('sair').onclick = $('fimInicio').onclick = () => espelho || sala ? telas.sai() : inicio(); $('trocar').onclick = () => { abreMapa(); };
 $('segundo').onclick = () => { fase = 'partida'; partida.segundoTempo(); mostra(''); document.activeElement?.blur?.(); fala('Trocou de lado!', 'viu'); corte = true; };

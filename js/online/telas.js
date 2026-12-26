@@ -1,7 +1,7 @@
 /* TELAS DO MODO ONLINE: nome, criar sala, entrar em sala e a sala de espera.
    Não sabem nada das regras do jogo: recebem de fora os mapas, os craques e o que fazer quando a partida começa. */
 import { Rede } from './rede.js';
-import { permitido } from './endereco.js';
+import { permitido, doPortal } from './endereco.js';
 
 export function telasOnline(J) {
   const { $, mostra, grupo, guarda, CRAQUES, MAPAS } = J, txt = (tag, t, c = '') => { const e = document.createElement(tag); e.textContent = t; e.className = c; return e; };
@@ -36,9 +36,9 @@ export function telasOnline(J) {
 
   /* ---- criar: primeiro o mapa e as regras, depois quem pode entrar ---- */
   function pintaCria() {
-    const muda = (k, v) => { cfg[k] = v; guarda.poe('sala', cfg); }; if (!JG[cfg.jogo]) cfg.jogo = 'travinha'; if (!MAPAS[cfg.mapa]?.[cfg.jogo]) cfg.mapa = Object.keys(MAPAS).find(k => MAPAS[k][cfg.jogo]); $('blocoEstilo').hidden = rede_();
+    const muda = (k, v) => { cfg[k] = v; guarda.poe('sala', cfg); }; if (!JG[cfg.jogo] || !doPortal(cfg.jogo)) cfg.jogo = Object.keys(JG).find(doPortal); if (!MAPAS[cfg.mapa]?.[cfg.jogo]) cfg.mapa = Object.keys(MAPAS).find(k => MAPAS[k][cfg.jogo]); $('blocoEstilo').hidden = rede_();
     grupo('sEstilo', [['simples', 'Simples'], ['completo', 'Completo']], cfg.estilo, k => muda('estilo', k));
-    grupo('sJogo', Object.entries(JG).map(([k, g]) => [k, g.nome]), cfg.jogo, k => { muda('jogo', k); J.fundo(k, cfg.mapa); pintaCria(); vai('salaCria'); });
+    grupo('sJogo', Object.entries(JG).filter(([k]) => doPortal(k)).map(([k, g]) => [k, g.nome]), cfg.jogo, k => { muda('jogo', k); J.fundo(k, cfg.mapa); pintaCria(); vai('salaCria'); });
     grupo('sMapa', Object.entries(MAPAS).filter(([, m]) => m[cfg.jogo]).map(([k, m]) => [k, m.nome]), cfg.mapa, k => { muda('mapa', k); J.fundo(cfg.jogo, k); vai('salaCria'); });
     if (rede_()) grupo('sTempo', Object.entries(J.FORMATOS).map(([k, f]) => [k, f.nome]), cfg.formato, k => muda('formato', k)); else grupo('sTempo', [2, 3, 5].map(n => [String(n), `${cfg.jogo === 'praia' ? 3 : 2} x ${n} min`]), String(cfg.minutos), k => muda('minutos', +k));
     grupo('sNivel', Object.entries(J.NIVEIS).map(([k, n]) => [k, n.nome]), cfg.nivel, k => muda('nivel', k));
